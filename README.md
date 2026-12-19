@@ -4,6 +4,57 @@ Standards for .NET backends (ASP.NET Core APIs) and Blazor frontends: mid-sized 
 
 They are opinionated on purpose. Each rule says what to do and, where it isn't obvious, why, with a link to the source. Sources are Microsoft's own documentation first, then recognised practitioners and organisations (OWASP, HashiCorp, Google Cloud, GitHub, the authors of the libraries used).
 
+## Get started
+
+Use the standards as a starter kit: a setup skill asks how you want the solution built, builds it to these standards with tests, and installs what keeps coding agents following them afterwards.
+
+**You need:** git, the .NET SDK in [`templates/global.json`](templates/global.json), Python 3, Docker (for the integration tests), and Claude Code or Codex (signed in). The GitHub CLI (`gh`, signed in) only if you want the agent to create the GitHub repository.
+
+**1. Install the setup skill (once per machine).**
+In Claude Code:
+
+```
+/plugin marketplace add aliiftikhar/dotnet-engineering-standards
+/plugin install dotnet-standards@dotnet-engineering-standards
+```
+
+For Codex, or another agent that reads Agent Skills:
+
+```bash
+npx skills add aliiftikhar/dotnet-engineering-standards --skill dotnet-standards-setup
+```
+
+**2. Open the agent in an empty folder** named for the product (or in an existing .NET repository, see below), and say:
+
+> Set up a new .NET solution with the engineering standards.
+
+**3. Answer its questions.** It asks, recommending an answer for each:
+- **Product name** and one sentence on what it does;
+- **Backend shape**: A (one project), B (three projects: Api, Application, Infrastructure) or C (B plus a Domain project);
+- **Who calls the backend**: only a Blazor Server app (it calls the use cases directly, no API yet), other clients too (an HTTP API), or nothing yet (API only);
+- **Blazor apps**: F1 Blazor Server, F2 standalone WebAssembly, F3 Auto with its own server in front of the API, F5 MAUI;
+- **Sign-in** (Entra ID, Entra External ID or none yet), **database** (Azure SQL with EF Core, or none yet) and the **personal data** it holds;
+- **A first feature** to build as the worked example (for example "customers"), or an empty skeleton;
+- **Hosting** (Azure App Service with Terraform, CI only for now), **GitHub** (create the repository or stay local), the **agents** you use (Claude Code, Codex or both) and **extras** (mutation testing, Playwright end-to-end tests, Aspire).
+
+It shows what it will create and waits for your yes.
+
+**4. Let it build.** It makes one initial commit on `main`, then works on a `chore/standards-setup` branch: creates the projects, writes `Program.cs` and the first feature with tests at every level, adds the CI and deploy workflows and `infra/` you chose, copies these standards into `docs/standards/`, writes `AGENTS.md`, and runs format, build and every test until they pass.
+
+**5. Review and merge the setup pull request**, or the branch if you kept it local. Then do the owner-only steps it lists: register the apps in Entra, set user-secrets, protect `main`, and the one-time Azure setup for deploys.
+
+**6. Work as usual.** Ask an agent for a change. It reads `AGENTS.md` and the standards files for the area it changes, the analyzers and architecture tests catch what breaks the rules, Claude Code's hook builds and tests before it finishes, and it runs the `standards-review` skill before opening the pull request. You review and merge.
+
+**An existing solution:** open the agent in its repository and say *"Adopt the engineering standards in this repo."* It doesn't restructure your code: it adds the standards, `AGENTS.md`, the checks and the guardrails, asks whether to bring in the strict build settings now or one rule at a time, and lists the gaps in `docs/standards-gaps.md`.
+
+**Later:** say *"Update the engineering standards"* to move the project to a newer version of them, as a pull request.
+
+**Other developers on the team** don't need the skill: after cloning, they run `git config core.hooksPath .githooks` and `dotnet tool restore`. Their agents follow `AGENTS.md`.
+
+**With the [agentic SDLC kit](https://github.com/aliiftikhar/agentic-dotnet-sdlc):** set up the standards first, merge, then install the kit; it merges its own instructions, hooks and CI into these.
+
+The setup's instructions are in [plugin/skills/dotnet-standards-setup/SKILL.md](plugin/skills/dotnet-standards-setup/SKILL.md); without an agent, follow "Bootstrap a new solution" below by hand.
+
 ## How to read a rule
 
 | Word | Meaning |
@@ -37,6 +88,7 @@ A project's own `AGENTS.md` and decision records win over these files for that p
 | [platform/git-and-pull-requests.md](platform/git-and-pull-requests.md) | Branches, commits, pull requests, reviews, protected paths |
 | [platform/ai-agents.md](platform/ai-agents.md) | `AGENTS.md`, guardrails for coding agents, the bootstrap prompt |
 | [templates/](templates/README.md) | Files to copy into a new repository |
+| [plugin/](plugin/skills/dotnet-standards-setup/SKILL.md) | The setup skill (Claude Code plugin and Agent Skill) |
 
 ## Choose the shapes
 
@@ -179,6 +231,8 @@ dotnet test Acme.slnx
 ```
 
 **Shape A** changes three steps. In step 2, create only `Acme.Api` and the three test projects, and add `<RootNamespace>Acme</RootNamespace>` to `Acme.Api.csproj`, so its `Api/`, `Application/` and `Infrastructure/` folders give the same namespaces as Shape B's projects ([architecture](backend/architecture.md#shape-a-one-project)). In step 7, the three test projects reference `src/Acme.Api`. In step 8, the packages listed for `Acme.Application` and `Acme.Infrastructure` go to `Acme.Api`.
+
+**F1a** (Blazor Server calling the use cases, no API) uses Shape B without `Acme.Api`: `Acme.Web` references `Acme.Application` and `Acme.Infrastructure` and takes the API's packages for Mediator, EF Core Design, the EF Core health check and Azure Monitor; the integration test project is `Acme.Web.IntegrationTests`, and it and the architecture tests reference `src/Acme.Web` ([F1a](frontend/blazor-architecture.md#f1a-calling-use-cases-in-process)).
 
 **Shape C** adds two lines to Shape B: in step 2, `dotnet new classlib -n Acme.Domain -o src/Acme.Domain`, and in step 7, `dotnet add src/Acme.Application reference src/Acme.Domain`. The domain project takes no packages and no other references ([architecture](backend/architecture.md#shape-c-four-projects)).
 

@@ -24,6 +24,8 @@
       "Edit(/.githooks/**)",
       "Edit(/.claude/**)",
       "Edit(/.codex/**)",
+      "Edit(/.agents/**)",
+      "Edit(/docs/standards/**)",
       "Edit(/scripts/**)",
       "Edit(/infra/**)",
       "Edit(/AGENTS.md)",

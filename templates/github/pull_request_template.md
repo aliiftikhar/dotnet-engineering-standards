@@ -29,6 +29,10 @@
 - [ ] No secrets in code, config or logs
 - [ ] Authorization checked for every new endpoint or page
 
+## Standards
+
+<!-- The standards-review report: what was checked and fixed, any Prefer/Avoid departed from and why, and decision records added or proposed. -->
+
 ## Made by
 
 <!-- Person, or agent and model (for example "Claude Code" or "Codex"), and who reviewed it. -->
