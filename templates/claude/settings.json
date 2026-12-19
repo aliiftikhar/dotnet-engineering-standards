@@ -1,0 +1,52 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(gh pr merge *)",
+      "Bash(gh workflow run *)",
+      "Bash(gh run rerun *)",
+      "Bash(git * --no-verify*)",
+      "Bash(git commit -n *)",
+      "Bash(git config core.hooksPath*)",
+      "Bash(git config --unset core.hooksPath*)",
+      "Bash(dotnet ef *database*)",
+      "Bash(dotnet tool run dotnet-ef *database*)",
+      "Bash(terraform apply*)",
+      "Bash(terraform destroy*)",
+      "Bash(terraform state *)",
+      "Edit(/src/**/Migrations/**)",
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(~/.microsoft/usersecrets/**)",
+      "Read(~/.azure/**)"
+    ],
+    "ask": [
+      "Edit(/.github/**)",
+      "Edit(/.githooks/**)",
+      "Edit(/.claude/**)",
+      "Edit(/.codex/**)",
+      "Edit(/scripts/**)",
+      "Edit(/infra/**)",
+      "Edit(/AGENTS.md)",
+      "Edit(/Directory.Build.props)",
+      "Edit(/Directory.Packages.props)",
+      "Edit(/.editorconfig)",
+      "Edit(/global.json)",
+      "Bash(dotnet add * package *)",
+      "Bash(az *)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/verify.sh",
+            "timeout": 600,
+            "statusMessage": "Building, running the fast tests and checking formatting"
+          }
+        ]
+      }
+    ]
+  }
+}

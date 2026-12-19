@@ -1,0 +1,79 @@
+# Continuous integration: every pull request and every push to main.
+# Copy to .github/workflows/ci.yml and replace Acme with the product name.
+# Actions are pinned to full commit SHAs; Dependabot (github/dependabot.yml) keeps the pins current.
+# See platform/ci-cd-github-actions.md.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: |
+          dotnet tool restore
+          dotnet restore Acme.slnx
+
+      - name: Check formatting
+        run: dotnet format Acme.slnx --verify-no-changes --no-restore
+
+      - name: Build
+        run: dotnet build Acme.slnx --configuration Release --no-restore
+
+      # Unit, architecture, component (bUnit) and integration tests. The integration tests start
+      # SQL Server in Docker with Testcontainers; GitHub's Ubuntu runners have Docker.
+      - name: Test
+        run: dotnet test Acme.slnx --configuration Release --no-build --logger trx --results-directory TestResults
+
+      # Fails when the EF model changed without a migration. Nothing connects to this database:
+      # the connection string only satisfies the design-time startup.
+      - name: Check every model change has a migration
+        env:
+          ConnectionStrings__Database: Server=localhost;Database=Acme;Encrypt=true
+        run: >-
+          dotnet ef migrations has-pending-model-changes
+          --project src/Acme.Infrastructure --startup-project src/Acme.Api
+          --configuration Release --no-build
+
+      # High and critical advisories already fail the restore (NuGetAudit + warnings as errors).
+      # This lists every advisory, low and moderate included, in the log.
+      - name: List vulnerable packages
+        run: dotnet package list --vulnerable --include-transitive
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: TestResults
+          retention-days: 7

@@ -1,0 +1,82 @@
+# Deploys the "release" artifact from deploy.yml to one environment, in this order:
+#   1. database migrations (backward compatible: see backend/data-access-ef-core.md#expand-and-contract)
+#   2. the API, through its staging slot
+#   3. the web app, through its staging slot
+# Each app goes to its "staging" slot, must answer /health/ready there, then is swapped in.
+# Swapping back is the rollback. Migrations are never rolled back automatically.
+name: Deploy to an environment
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ inputs.environment }}
+    env:
+      RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+      API_APP_NAME: ${{ vars.API_APP_NAME }}
+      WEB_APP_NAME: ${{ vars.WEB_APP_NAME }}
+      SQL_SERVER_NAME: ${{ vars.SQL_SERVER_NAME }}
+      SQL_DATABASE_NAME: ${{ vars.SQL_DATABASE_NAME }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      # OIDC: GitHub issues a short-lived token that Azure trusts through a federated credential.
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Azure SQL only accepts listed addresses. The runner's address changes every run, so it is
+      # allowed for this run only. (A runner inside the network removes the need for this.)
+      - name: Allow this runner through the database firewall
+        run: |
+          runner_ip=$(curl --fail --silent --show-error https://api.ipify.org)
+          az sql server firewall-rule create --resource-group "$RESOURCE_GROUP" --server "$SQL_SERVER_NAME" \
+            --name "github-run-${GITHUB_RUN_ID}" --start-ip-address "$runner_ip" --end-ip-address "$runner_ip" --output none
+
+      # The deployment identity is a database user with permission to change the schema.
+      # "Active Directory Default" signs in with the Azure CLI session from azure/login: no password.
+      - name: Apply database migrations
+        run: |
+          chmod +x release/efbundle
+          release/efbundle --connection "Server=tcp:${SQL_SERVER_NAME}.database.windows.net,1433;Database=${SQL_DATABASE_NAME};Authentication=Active Directory Default;Encrypt=True;"
+
+      - name: Remove the database firewall rule
+        if: always()
+        run: >-
+          az sql server firewall-rule delete --resource-group "$RESOURCE_GROUP" --server "$SQL_SERVER_NAME"
+          --name "github-run-${GITHUB_RUN_ID}" --output none
+
+      - name: Deploy the API
+        run: |
+          az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$API_APP_NAME" --slot staging \
+            --src-path release/api.zip --type zip
+          host=$(az webapp show --resource-group "$RESOURCE_GROUP" --name "$API_APP_NAME" --slot staging --query defaultHostName --output tsv)
+          curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors "https://${host}/health/ready"
+          az webapp deployment slot swap --resource-group "$RESOURCE_GROUP" --name "$API_APP_NAME" \
+            --slot staging --target-slot production
+
+      - name: Deploy the web app
+        run: |
+          az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$WEB_APP_NAME" --slot staging \
+            --src-path release/web.zip --type zip
+          host=$(az webapp show --resource-group "$RESOURCE_GROUP" --name "$WEB_APP_NAME" --slot staging --query defaultHostName --output tsv)
+          curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors "https://${host}/health/ready"
+          az webapp deployment slot swap --resource-group "$RESOURCE_GROUP" --name "$WEB_APP_NAME" \
+            --slot staging --target-slot production

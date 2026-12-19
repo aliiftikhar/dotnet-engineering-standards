@@ -1,0 +1,42 @@
+# Copy to .github/dependabot.yml. Weekly, grouped updates keep the pull requests few.
+# The cooldown waits a week before proposing a new release, so a compromised or broken release
+# is usually caught by others first. Security updates are not delayed by it.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    groups:
+      microsoft-and-azure:
+        patterns: ["Microsoft.*", "System.*", "Azure.*"]
+      tests:
+        patterns: ["NUnit*", "Moq", "bunit", "coverlet.*", "Testcontainers*", "Deque.*"]
+
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: terraform
+    directories: ["/infra/environments/*", "/infra/modules/*"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      providers:
+        patterns: ["*"]

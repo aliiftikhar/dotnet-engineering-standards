@@ -1,0 +1,27 @@
+<Project>
+  <!--
+    Settings every project in the repository gets. Copy to the repository root.
+    Don't repeat these in .csproj files; `dotnet new` templates add Nullable and ImplicitUsings,
+    so delete those two lines from each new project.
+  -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Warnings are errors. Low and moderate package advisories stay warnings so a new advisory
+         doesn't break every build at once; high and critical ones (NU1903, NU1904) fail the build. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902</WarningsNotAsErrors>
+
+    <!-- .NET code analysis with the recommended rule set, and .editorconfig style rules in the build. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- Needed for IDE0005 (unused usings) to run in the build. XML doc comments stay optional. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <!-- Deterministic paths in CI builds. -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+</Project>

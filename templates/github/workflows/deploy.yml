@@ -1,0 +1,86 @@
+# Builds once on every push to main, then deploys the same artifacts to test and, after a reviewer
+# approves, to production. Copy to .github/workflows/deploy.yml together with deploy-environment.yml,
+# and replace Acme with the product name.
+#
+# Before the first run (see platform/ci-cd-github-actions.md#sign-in-to-azure-with-oidc):
+#   - GitHub environments "test" and "production", both limited to the main branch; production also
+#     has required reviewers.
+#   - In each environment, variables (not secrets): AZURE_CLIENT_ID, AZURE_TENANT_ID,
+#     AZURE_SUBSCRIPTION_ID, RESOURCE_GROUP, API_APP_NAME, WEB_APP_NAME, SQL_SERVER_NAME,
+#     SQL_DATABASE_NAME. There are no Azure secrets: sign-in uses OIDC.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push waits instead of cancelling one in progress.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Publish the apps
+        run: |
+          dotnet tool restore
+          dotnet publish src/Acme.Api --configuration Release --output publish/api
+          dotnet publish src/Acme.Web --configuration Release --output publish/web
+          (cd publish/api && zip -qr ../api.zip .)
+          (cd publish/web && zip -qr ../web.zip .)
+
+      # A self-contained executable that applies pending migrations. The connection string here only
+      # satisfies the design-time startup; the deploy job passes the real one.
+      - name: Build the migration bundle
+        env:
+          ConnectionStrings__Database: Server=localhost;Database=Acme;Encrypt=true
+        run: >-
+          dotnet ef migrations bundle
+          --project src/Acme.Infrastructure --startup-project src/Acme.Api
+          --configuration Release --self-contained --target-runtime linux-x64
+          --output publish/efbundle
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            publish/api.zip
+            publish/web.zip
+            publish/efbundle
+          retention-days: 30
+
+  test:
+    name: Test environment
+    needs: build
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      environment: test
+
+  production:
+    name: Production
+    needs: test
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy-environment.yml
+    with:
+      environment: production

@@ -1,0 +1,192 @@
+# Shared editor, style and analyzer settings. Copy to the repository root.
+# The build enforces every rule set to warning (EnforceCodeStyleInBuild + TreatWarningsAsErrors
+# in Directory.Build.props). `dotnet format --verify-no-changes` checks whitespace, style and
+# import order in CI. Checked with the .NET 11.0.101 SDK: an API (Shape B) and every Blazor
+# shape (Server, WebAssembly, Auto, Razor class library) build with no warnings.
+# See platform/linting-and-analyzers.md before changing a severity.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{json,jsonc,yml,yaml,xml,csproj,props,targets,slnx,config,tf,tfvars,hcl}]
+indent_size = 2
+
+[*.cs]
+#### Formatting (the dotnet format defaults, written out) ####
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+csharp_new_line_before_members_in_object_initializers = true
+csharp_new_line_before_members_in_anonymous_types = true
+csharp_new_line_between_query_expression_clauses = true
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_indent_labels = one_less_than_current
+csharp_indent_block_contents = true
+csharp_indent_braces = false
+csharp_space_after_cast = false
+csharp_space_after_keywords_in_control_flow_statements = true
+csharp_space_between_method_call_parameter_list_parentheses = false
+csharp_space_between_method_declaration_parameter_list_parentheses = false
+csharp_space_between_parentheses = false
+csharp_space_before_colon_in_inheritance_clause = true
+csharp_space_after_colon_in_inheritance_clause = true
+csharp_space_around_binary_operators = before_and_after
+csharp_space_after_comma = true
+csharp_space_after_dot = false
+csharp_space_after_semicolon_in_for_statement = true
+csharp_preserve_single_line_statements = true
+csharp_preserve_single_line_blocks = true
+
+#### Code style (warning = build error) ####
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+csharp_prefer_braces = true:warning
+dotnet_style_qualification_for_field = false:warning
+dotnet_style_qualification_for_property = false:warning
+dotnet_style_qualification_for_method = false:warning
+dotnet_style_qualification_for_event = false:warning
+dotnet_style_predefined_type_for_locals_parameters_members = true:warning
+dotnet_style_predefined_type_for_member_access = true:warning
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_style_readonly_field = true:warning
+csharp_style_prefer_readonly_struct = true:suggestion
+
+# Suggestions only (IDE hints, not build errors)
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+csharp_style_expression_bodied_accessors = true:suggestion
+csharp_style_expression_bodied_constructors = false:suggestion
+csharp_style_prefer_primary_constructors = true:suggestion
+csharp_style_prefer_switch_expression = true:suggestion
+csharp_style_prefer_pattern_matching = true:suggestion
+csharp_style_prefer_not_pattern = true:suggestion
+csharp_style_implicit_object_creation_when_type_is_apparent = true:suggestion
+csharp_prefer_simple_using_statement = true:suggestion
+dotnet_style_prefer_collection_expression = when_types_loosely_match:suggestion
+dotnet_style_coalesce_expression = true:suggestion
+dotnet_style_null_propagation = true:suggestion
+dotnet_style_prefer_is_null_check_over_reference_equality_method = true:suggestion
+csharp_style_throw_expression = true:suggestion
+
+# Unused code
+dotnet_diagnostic.IDE0005.severity = warning
+dotnet_diagnostic.IDE0051.severity = warning
+dotnet_diagnostic.IDE0052.severity = warning
+dotnet_code_quality_unused_parameters = non_public:suggestion
+
+# Namespaces match the folder path (relative to the project's RootNamespace)
+dotnet_style_namespace_match_folder = true
+dotnet_diagnostic.IDE0130.severity = warning
+
+#### Naming (Microsoft C# identifier conventions) ####
+# The naming rules below fail the build only with this line; without it, only `dotnet format` reports them.
+dotnet_diagnostic.IDE1006.severity = warning
+
+# Interfaces: IPascalCase
+dotnet_naming_rule.interfaces_begin_with_i.severity = warning
+dotnet_naming_rule.interfaces_begin_with_i.symbols = interfaces
+dotnet_naming_rule.interfaces_begin_with_i.style = prefix_i
+dotnet_naming_symbols.interfaces.applicable_kinds = interface
+dotnet_naming_style.prefix_i.capitalization = pascal_case
+dotnet_naming_style.prefix_i.required_prefix = I
+
+# Type parameters: TPascalCase
+dotnet_naming_rule.type_parameters_begin_with_t.severity = warning
+dotnet_naming_rule.type_parameters_begin_with_t.symbols = type_parameters
+dotnet_naming_rule.type_parameters_begin_with_t.style = prefix_t
+dotnet_naming_symbols.type_parameters.applicable_kinds = type_parameter
+dotnet_naming_style.prefix_t.capitalization = pascal_case
+dotnet_naming_style.prefix_t.required_prefix = T
+
+# Constants (fields and locals): PascalCase
+dotnet_naming_rule.constants_pascal_case.severity = warning
+dotnet_naming_rule.constants_pascal_case.symbols = constants
+dotnet_naming_rule.constants_pascal_case.style = pascal_case
+dotnet_naming_symbols.constants.applicable_kinds = field, local
+dotnet_naming_symbols.constants.required_modifiers = const
+
+# Non-private static fields: PascalCase
+dotnet_naming_rule.non_private_static_fields_pascal_case.severity = warning
+dotnet_naming_rule.non_private_static_fields_pascal_case.symbols = non_private_static_fields
+dotnet_naming_rule.non_private_static_fields_pascal_case.style = pascal_case
+dotnet_naming_symbols.non_private_static_fields.applicable_kinds = field
+dotnet_naming_symbols.non_private_static_fields.applicable_accessibilities = public, protected, internal, protected_internal, private_protected
+dotnet_naming_symbols.non_private_static_fields.required_modifiers = static
+
+# Private static fields: s_camelCase
+dotnet_naming_rule.private_static_fields_s_camel_case.severity = warning
+dotnet_naming_rule.private_static_fields_s_camel_case.symbols = private_static_fields
+dotnet_naming_rule.private_static_fields_s_camel_case.style = prefix_s_camel_case
+dotnet_naming_symbols.private_static_fields.applicable_kinds = field
+dotnet_naming_symbols.private_static_fields.applicable_accessibilities = private
+dotnet_naming_symbols.private_static_fields.required_modifiers = static
+dotnet_naming_style.prefix_s_camel_case.capitalization = camel_case
+dotnet_naming_style.prefix_s_camel_case.required_prefix = s_
+
+# Private and internal instance fields: _camelCase
+dotnet_naming_rule.instance_fields_underscore_camel_case.severity = warning
+dotnet_naming_rule.instance_fields_underscore_camel_case.symbols = instance_fields
+dotnet_naming_rule.instance_fields_underscore_camel_case.style = prefix_underscore_camel_case
+dotnet_naming_symbols.instance_fields.applicable_kinds = field
+dotnet_naming_symbols.instance_fields.applicable_accessibilities = private, internal, private_protected
+dotnet_naming_style.prefix_underscore_camel_case.capitalization = camel_case
+dotnet_naming_style.prefix_underscore_camel_case.required_prefix = _
+
+# Parameters and locals: camelCase
+dotnet_naming_rule.parameters_and_locals_camel_case.severity = warning
+dotnet_naming_rule.parameters_and_locals_camel_case.symbols = parameters_and_locals
+dotnet_naming_rule.parameters_and_locals_camel_case.style = camel_case
+dotnet_naming_symbols.parameters_and_locals.applicable_kinds = parameter, local
+
+# Local functions: PascalCase
+dotnet_naming_rule.local_functions_pascal_case.severity = warning
+dotnet_naming_rule.local_functions_pascal_case.symbols = local_functions
+dotnet_naming_rule.local_functions_pascal_case.style = pascal_case
+dotnet_naming_symbols.local_functions.applicable_kinds = local_function
+
+# Everything else (types, methods, properties, events, enum members, namespaces): PascalCase
+dotnet_naming_rule.members_pascal_case.severity = warning
+dotnet_naming_rule.members_pascal_case.symbols = all_members
+dotnet_naming_rule.members_pascal_case.style = pascal_case
+dotnet_naming_symbols.all_members.applicable_kinds = *
+
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+dotnet_naming_style.camel_case.capitalization = camel_case
+
+#### .NET analyzers (AnalysisLevel = latest-recommended) ####
+# Turned down for application code, each with its reason. Don't add to this list to get a build through:
+# fix the code, or add a line here with the reason.
+dotnet_diagnostic.CA1716.severity = none   # VB keyword clashes don't matter in C#-only apps
+dotnet_diagnostic.CA1062.severity = none   # nullable reference types already cover null arguments
+dotnet_diagnostic.CA2007.severity = none   # no ConfigureAwait(false) in app code; Blazor needs the sync context
+dotnet_diagnostic.CA1848.severity = suggestion  # LoggerMessage source generator on hot paths only
+
+# Raised: bugs these find are worth a build error
+dotnet_diagnostic.CA2016.severity = warning   # forward the CancellationToken
+dotnet_diagnostic.CA2254.severity = warning   # log message templates must be constant
+dotnet_diagnostic.CA1849.severity = warning   # don't call a sync method when an async one exists
+
+# EF Core migrations are generated by `dotnet ef`; never hand-edit them, and don't analyze them.
+[**/Migrations/**.cs]
+generated_code = true
+
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none   # test names are Method_Scenario_Expected
+dotnet_diagnostic.CA1849.severity = none   # sync test output and setup are fine in tests
+dotnet_diagnostic.CA1861.severity = none   # inline expected arrays read better in assertions
