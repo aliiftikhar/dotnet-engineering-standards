@@ -31,6 +31,8 @@ To use a specific release, check out its tag first. Read `README.md` in full (th
 
 Ask in batches with your question tool if you have one (up to four questions each), otherwise as a short numbered list, and wait for the answers. Give each option its one-line meaning, recommend one, and say why in a few words. Skip a question the owner has already answered.
 
+The README's **Get started** table lists the same twelve questions and options for the owner to read beforehand; a change to the questions here changes that table too.
+
 **Batch 1: the product**
 
 1. **Product name**: used for namespaces and project names (`<Name>.Api`, `<Name>.Web`). PascalCase, starting with a letter. Also ask for one sentence on what it does and who uses it.
