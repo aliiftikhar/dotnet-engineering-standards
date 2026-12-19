@@ -144,6 +144,20 @@ Public APIs may use the HTTP form instead: `ETag` on `GET`, `If-Match` required 
 - **Do** return `202 Accepted` with a `Location` header for work that takes more than a few seconds (reports, imports, bulk changes). The request queues the work; a background job or function does it; `GET` on the location returns its status and, when done, a link to the result.
 - **Never** hold a request open while waiting for slow work, and never start it with `Task.Run` ([background work](codebase-rules.md#background-work)).
 
+## Who calls the API
+
+Decide the clients when the API is created, and network access when its hosting is chosen; record both in the project's decision records:
+
+| Decision | Options | What follows |
+|----------|---------|--------------|
+| **Clients** | **Own apps only**: the product's own frontends, admin tools, jobs and functions, deployed by the same team | No versioning; every change stays backward compatible for one release ([versioning](#versioning-and-compatibility)); OpenAPI in development only |
+| | **External clients too**: partners, mobile apps that users don't update at once, public integrations | Versioned URLs, announced retirement, a published OpenAPI document, rate limits per client ([rate limits](#rate-limits)) |
+| **Network** | **Restricted to your network**: only the product's own servers can reach the API | App Service access restrictions deny everything but the callers' subnet ([Terraform](../platform/infrastructure-terraform.md#an-api-restricted-to-your-network)) |
+| | **Open to the internet** | Reachable from anywhere; every request still needs sign-in |
+
+- **Do** restrict the API to your network when every caller runs on a server in your Azure network: Blazor Server (F1), F3's server, jobs and functions with virtual network integration. It's a second layer, not a replacement: requests still need a valid token.
+- The API must stay **open** when browsers or devices call it directly: standalone WebAssembly (F2), MAUI (F5), external clients. Restrict it then only if every user is on the company network or VPN.
+
 ## Versioning and compatibility
 
 Most of our APIs serve our own frontends, which deploy with the API. For those:

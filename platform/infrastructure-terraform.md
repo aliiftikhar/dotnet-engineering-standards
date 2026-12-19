@@ -163,6 +163,34 @@ resource "azurerm_linux_web_app" "api" {
 | Network | Once the product holds personal data: regional VNet integration for the apps, private endpoints (with private DNS zones) for SQL, Storage and Key Vault, and public network access off on all three. Until then, public endpoints limited to the apps' subnet. The deployment's migration step then needs a runner inside the network ([CI/CD](ci-cd-github-actions.md#database-migrations)) |
 | Subscription | Microsoft Defender for Cloud's free recommendations reviewed monthly. **Consider** the Defender plans for App Service, SQL and Storage in production. The activity log sent to the Log Analytics workspace |
 
+### An API restricted to your network
+
+When the API's callers all run on servers in your network ([who calls the API](../backend/api-design.md#who-calls-the-api)), the API app (and its staging slot, which keeps its own rules) accepts only the callers' subnet:
+
+```hcl
+site_config {
+  ip_restriction_default_action = "Deny"
+  scm_use_main_ip_restriction   = false # deployments sign in with Entra ID through the SCM site
+
+  ip_restriction {
+    name                      = "apps"
+    priority                  = 100
+    action                    = "Allow"
+    virtual_network_subnet_id = var.apps_subnet_id
+  }
+
+  ip_restriction {
+    name        = "availability-tests"
+    priority    = 200
+    action      = "Allow"
+    service_tag = "ApplicationInsightsAvailability"
+  }
+}
+```
+
+- The calling apps have regional virtual network integration into that subnet (`virtual_network_subnet_id` on the app), and the subnet has the `Microsoft.Web` service endpoint (`service_endpoints = ["Microsoft.Web"]`), so their calls arrive from the subnet.
+- The deploy workflow checks `/health/ready` on the staging slot from a GitHub runner: set the environment variable `API_NETWORK_RESTRICTED` to `true` and it allows the runner's address on the slot for that run only ([CI/CD](ci-cd-github-actions.md#deployments)).
+
 - **Do** put a `CanNotDelete` management lock on production's stateful resources (SQL server, storage account with user files, Key Vault). Removing it is a deliberate, reviewed change.
 - **Do** grant roles to identities and Entra groups, never to individual people, at the smallest scope that works.
 
