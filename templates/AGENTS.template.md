@@ -11,8 +11,8 @@ Codex, GitHub Copilot and other agents read AGENTS.md; Claude Code reads it thro
 
 - Backend: Shape <A|B|C> (`docs/standards/backend/architecture.md`). Projects: <list>.
 - Frontend: <F1 Blazor Server | F1a Blazor Server calling use cases in process | F2 WebAssembly standalone | F3 Auto with a backend for frontend | F4 Razor class library | F5 MAUI Blazor Hybrid> (`docs/standards/frontend/blazor-architecture.md`).
-- API: clients <own apps only | external clients too>; network <restricted to the apps' subnet | open to the internet> (`docs/standards/backend/api-design.md#who-calls-the-api`).
-- Hosting: <App Service / Static Web Apps / Functions / Container Apps>. Infrastructure is in `infra/` (Terraform).
+- API clients: <own apps only | external clients too> (`docs/standards/backend/api-design.md#who-calls-the-api`).
+- Hosting: <not decided yet | App Service / Static Web Apps / Functions / Container Apps, with infrastructure in `infra/` (Terraform)>. See `docs/standards/platform/` when it's decided.
 - Decisions that differ from the standards are in `docs/decisions/`.
 
 ## Standards

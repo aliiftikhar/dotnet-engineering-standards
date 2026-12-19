@@ -28,31 +28,29 @@ npx skills add aliiftikhar/dotnet-engineering-standards --skill dotnet-standards
 
 > Set up a new .NET solution with the engineering standards.
 
-**3. Answer its questions.** It asks these in four batches, recommends an answer for each (marked ✓ here) and says why for your project. Questions marked *several* take more than one answer. The backend is always an HTTP API.
+**3. Answer its questions.** It asks these in three batches, recommends an answer for each (marked ✓ here) and says why for your project. Questions marked *several* take more than one answer. The backend is always an HTTP API. The questions cover the solution's structure and tools only: hosting, infrastructure, network access and deployments are left to the project's engineers, with the [platform](platform/) standards and the templates.
 
 | # | Question | Option 1 | Option 2 | Option 3 | Option 4 |
 |---|----------|----------|----------|----------|----------|
 | 1 | **Product name**, and one sentence on what it does and who uses it | Your answer, in PascalCase starting with a letter (`Orders` gives `Orders.Api`, `Orders.Web`) | | | |
 | 2 | **Backend shape** | **A. One project**: `<Name>.Api` with `Api/`, `Application/` and `Infrastructure/` folders. A new product, one team, one host | ✓ **B. Three projects**: `<Name>.Api`, `<Name>.Application`, `<Name>.Infrastructure`. More than one host, or a team of more than three or four | **C. Four projects**: B plus `<Name>.Domain`. A rich domain model that several applications share | |
 | 3 | **Blazor apps** (*several*; none means an API only) | ✓ **F1. Blazor Server**: the UI runs on the server over a SignalR connection. Signed-in business apps | **F2. WebAssembly, standalone**: static files that call the API with tokens from the browser. Admin and internal tools | **F3. Auto, with its own server in front of the API**: renders on the server, then runs in the browser. Public apps with many users or unreliable networks | **F5. MAUI Blazor Hybrid**: a native store app (needs the MAUI workload) |
-| 4 | **API clients** | ✓ **Own apps only**: your frontends, admin tools, jobs and functions. No versioning; changes stay backward compatible for one release | **External clients too**: partners, mobile apps users don't update at once, public integrations. Versioned URLs, published OpenAPI, rate limits per client | | |
-| 5 | **API network access** | **Restricted to your network**: only your own servers in Azure reach the API. Recommended when every caller runs on a server (F1, F3, jobs) | **Open to the internet**: every request still needs sign-in. Needed when browsers or devices call the API (F2, F5) or external clients do | | |
-| 6 | **Sign-in** | ✓ **Microsoft Entra ID**: the organisation's own accounts. Staff and business users | **Microsoft Entra External ID**: customers sign up with email or social accounts | **None yet**: public pages; sign-in added later | |
-| 7 | **Database** | ✓ **Azure SQL with EF Core**: SQL Server in a container locally and in tests | **None yet**: no `DbContext`, migrations or database tests | | |
-| 8 | **Personal data** it holds | **None** | **Ordinary**: names, emails, addresses | **Sensitive**: special categories, children's, health or financial data. Adds a data protection impact assessment to the owner steps | |
-| 9 | **First feature**: one complete example slice for later work to copy | **An entity you name** (for example "customers"): create, list and get, with endpoint, page, migration and tests at every level | **None**: an empty skeleton | | |
-| 10 | **Hosting and infrastructure** | ✓ **Azure App Service with Terraform**: `infra/` for test and production, and the deploy workflows | **Azure, infrastructure later**: CI now, deploys and `infra/` later | **Not Azure, or decide later**: CI only | |
-| 11 | **GitHub** | **Create a private repository** and push | **Create a public repository** and push | **Stay local** for now | |
-| 12 | **Agents** that will work on it | **Claude Code**: `CLAUDE.md`, permission rules and the Stop hook | **Codex**: `AGENTS.md` and the review skill; the Git hooks and CI guard it | **Both** | |
-| 13 | **Extras** (*several*) | ✓ **Mutation testing**: Stryker.NET on changed use-case code | ✓ **End-to-end tests**: Playwright with axe accessibility checks (you install the browser) | **Aspire**: runs the apps and database together locally | |
+| 4 | **API clients** | ✓ **Own apps only**: your frontends, admin tools, jobs and functions. No versioning; changes stay backward compatible for one release | **External clients too**: partners, mobile apps users don't update at once, public integrations. Versioned URLs and rate limits per client | | |
+| 5 | **Sign-in** | ✓ **Microsoft Entra ID**: the organisation's own accounts. Staff and business users | **Microsoft Entra External ID**: customers sign up with email or social accounts | **None yet**: public pages; sign-in added later | |
+| 6 | **Database** | ✓ **SQL Server with EF Core**: a `DbContext`, migrations, and SQL Server in a container locally and in the integration tests | **None yet**: no `DbContext`, migrations or database tests | | |
+| 7 | **Personal data** it holds | **None** | **Ordinary**: names, emails, addresses | **Sensitive**: special categories, children's, health or financial data. Adds a data protection impact assessment to the owner steps | |
+| 8 | **First feature**: one complete example slice for later work to copy | **An entity you name** (for example "customers"): create, list and get, with endpoint, page, migration and tests at every level | **None**: an empty skeleton | | |
+| 9 | **GitHub** | **Create a private repository** and push | **Create a public repository** and push | **Stay local** for now | |
+| 10 | **Agents** that will work on it | **Claude Code**: `CLAUDE.md`, permission rules and the Stop hook | **Codex**: `AGENTS.md` and the review skill; the Git hooks and CI guard it | **Both** | |
+| 11 | **Extras** (*several*) | ✓ **Mutation testing**: Stryker.NET on changed use-case code | ✓ **End-to-end tests**: Playwright with axe accessibility checks (you install the browser) | **Aspire**: runs the apps and database together locally | |
 
 The shared component library (**F4**) isn't a question: it's added when two of your Blazor apps show the same components. Every project gets `AGENTS.md`, the Git hooks, CI and the `standards-review` skill. Blazor Server calling the use cases without an API (F1a) is described in the standards but not offered by the setup.
 
 It shows what it will create and waits for your yes.
 
-**4. Let it build.** It makes one initial commit on `main`, then works on a `chore/standards-setup` branch: creates the projects, writes `Program.cs` and the first feature with tests at every level, adds the CI and deploy workflows and `infra/` you chose, copies these standards into `docs/standards/`, writes `AGENTS.md`, and runs format, build and every test until they pass.
+**4. Let it build.** It makes one initial commit on `main`, then works on a `chore/standards-setup` branch: creates the projects, writes `Program.cs` and the first feature with tests at every level, adds the CI workflow, copies these standards into `docs/standards/`, writes `AGENTS.md`, and runs format, build and every test until they pass.
 
-**5. Review and merge the setup pull request**, or the branch if you kept it local. Then do the owner-only steps it lists: register the apps in Entra, set user-secrets, protect `main`, and the one-time Azure setup for deploys.
+**5. Review and merge the setup pull request**, or the branch if you kept it local. Then do the owner-only steps it lists: register the apps in Entra, set user-secrets and protect `main`. Hosting, `infra/` and deploy workflows come later, when the engineers choose where it runs.
 
 **6. Work as usual.** Ask an agent for a change. It reads `AGENTS.md` and the standards files for the area it changes, the analyzers and architecture tests catch what breaks the rules, Claude Code's hook builds and tests before it finishes, and it runs the `standards-review` skill before opening the pull request. You review and merge.
 

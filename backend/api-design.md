@@ -146,7 +146,7 @@ Public APIs may use the HTTP form instead: `ETag` on `GET`, `If-Match` required 
 
 ## Who calls the API
 
-Decide two things when the API is created, and record them in the project's decision records:
+Decide the clients when the API is created, and network access when its hosting is chosen; record both in the project's decision records:
 
 | Decision | Options | What follows |
 |----------|---------|--------------|

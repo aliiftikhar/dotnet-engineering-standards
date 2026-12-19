@@ -1,6 +1,6 @@
 ---
 name: dotnet-standards-setup
-description: Set up a new .NET solution to the dotnet-engineering-standards (ASP.NET Core API, Blazor, EF Core, Azure), adopt the standards in an existing .NET repository, or update a project to a newer version of them. Asks for the backend shape (A, B or C), the Blazor shapes, sign-in, data, hosting, CI/CD and agents, builds the solution with tests, and installs AGENTS.md, a copy of the standards, analyzers, hooks, CI and agent guardrails so agents keep following the standards. Use when the user wants to start a .NET project "with the engineering standards", bootstrap a solution, adopt or update the standards.
+description: Set up a new .NET solution to the dotnet-engineering-standards (ASP.NET Core API, Blazor, EF Core), adopt the standards in an existing .NET repository, or update a project to a newer version of them. Asks for the backend shape (A, B or C), the Blazor shapes, sign-in, data, hosting, CI/CD and agents, builds the solution with tests, and installs AGENTS.md, a copy of the standards, analyzers, hooks, CI and agent guardrails so agents keep following the standards. Use when the user wants to start a .NET project "with the engineering standards", bootstrap a solution, adopt or update the standards.
 ---
 
 # Set up a .NET solution to the engineering standards
@@ -31,7 +31,7 @@ To use a specific release, check out its tag first. Read `README.md` in full (th
 
 Ask in batches with your question tool if you have one (up to four questions each), otherwise as a short numbered list, and wait for the answers. Give each option its one-line meaning, recommend one, and say why in a few words. Skip a question the owner has already answered.
 
-The README's **Get started** table lists the same thirteen questions and options for the owner to read beforehand; a change to the questions here changes that table too.
+The README's **Get started** table lists the same eleven questions and options for the owner to read beforehand; a change to the questions here changes that table too.
 
 **Batch 1: the product**
 
@@ -47,39 +47,31 @@ The README's **Get started** table lists the same thirteen questions and options
    - **F5. .NET MAUI Blazor Hybrid**: a native store app (needs the MAUI workload).
    - The Razor class library (**F4**) isn't a choice: add it when two chosen apps show the same components.
 4. **API clients** (`backend/api-design.md#who-calls-the-api`):
-   - **Own apps only** (recommended unless outside clients are planned): the product's own frontends, admin tools, jobs and functions. No versioning; every change stays backward compatible for one release; OpenAPI in development only.
-   - **External clients too**: partners, mobile apps users don't update at once, public integrations. Versioned URLs (`/v1/...`), a published OpenAPI document, rate limits per client.
+   - **Own apps only** (recommended unless outside clients are planned): the product's own frontends, admin tools, jobs and functions. No versioning; every change stays backward compatible for one release.
+   - **External clients too**: partners, mobile apps users don't update at once, public integrations. Versioned URLs (`/v1/...`) and rate limits per client.
 
-**Batch 2: access and data**
+**Batch 2: users and data**
 
-5. **API network access** (`backend/api-design.md#who-calls-the-api`):
-   - **Restricted to your network**: only the product's own servers in Azure reach the API (access restrictions to the apps' subnet). Recommend it when every caller runs on a server: F1, F3, jobs, own clients only.
-   - **Open to the internet**: reachable from anywhere; every request still needs sign-in. Required when browsers or devices call the API directly (F2, F5) or external clients do, unless every user is on the company network or VPN: say so when recommending.
-6. **Sign-in**:
+5. **Sign-in**:
    - **Microsoft Entra ID** (recommended for staff and business users): the organisation's own accounts.
    - **Microsoft Entra External ID**: customers sign up with email or social accounts.
    - **None yet**: public pages; sign-in added later (`platform/security.md`).
-7. **Database**:
-   - **Azure SQL with EF Core** (recommended): SQL Server in a container locally and in tests.
+6. **Database**:
+   - **SQL Server with EF Core** (recommended): a `DbContext`, migrations, and SQL Server in a container locally and in the integration tests.
    - **None yet**: no `DbContext`, migrations or database tests.
-8. **Personal data**: **none**; **ordinary** (names, emails, addresses); or **sensitive** (special categories, children's, health or financial data). This sets the personal-data rules in `AGENTS.md` (`platform/security.md#personal-data`); sensitive data adds a data protection impact assessment to the owner steps.
+7. **Personal data**: **none**; **ordinary** (names, emails, addresses); or **sensitive** (special categories, children's, health or financial data). This sets the personal-data rules in `AGENTS.md` (`platform/security.md#personal-data`); sensitive data adds a data protection impact assessment to the owner steps.
+8. **First feature**: the entity for one complete example slice (for example "customers": create, list and get, with its endpoint, page, migration and tests at every level), which later work copies. Or **none**: an empty skeleton.
 
-**Batch 3: delivery**
+**Batch 3: the repository and tools**
 
-9. **First feature**: the entity for one complete example slice (for example "customers": create, list and get, with its endpoint, page, migration and tests at every level), which later work copies. Or **none**: an empty skeleton.
-10. **Hosting and infrastructure**:
-    - **Azure App Service with Terraform** (recommended): `infra/` for test and production, and the deploy workflows.
-    - **Azure, infrastructure later**: CI now; deploys and `infra/` later.
-    - **Not Azure, or decide later**: CI only.
-11. **GitHub**: create a **private** repository and push, create a **public** one and push, or **stay local** for now. Ask for the repository name if it's created.
-12. **Agents** that will work on it: **Claude Code** (`CLAUDE.md`, permission rules and the Stop hook), **Codex** (`AGENTS.md` and the review skill; the Git hooks and CI guard it), or **both**.
-
-**Batch 4: extras**
-
-13. **Extras** (multi-select; recommend the first two for a product that matters):
+9. **GitHub**: create a **private** repository and push, create a **public** one and push, or **stay local** for now. Ask for the repository name if it's created.
+10. **Agents** that will work on it: **Claude Code** (`CLAUDE.md`, permission rules and the Stop hook), **Codex** (`AGENTS.md` and the review skill; the Git hooks and CI guard it), or **both**.
+11. **Extras** (multi-select; recommend the first two for a product that matters):
     - **Mutation testing** with Stryker.NET on changed use-case code.
     - **End-to-end tests** with Playwright and axe accessibility checks (the owner installs the browser).
     - **Aspire** for running the apps and database together locally.
+
+The questions are about the solution's structure and tools only. **Don't** ask about or decide hosting, the cloud, infrastructure, network access or deployments: the project's engineers decide those later, with `platform/` and the templates.
 
 Then say in a few lines what you'll create (the projects, the test projects, the files) and wait for the owner's yes.
 
@@ -92,7 +84,7 @@ Then say in a few lines what you'll create (the projects, the test projects, the
    - **F4**: create `<Name>.UI` only when two chosen hosts show the same components.
    - **F5**: `dotnet new maui-blazor-web` (`frontend/blazor-architecture.md`); if the MAUI workload is missing, tell the owner and leave F5 out.
    - No Blazor app: the API, its tests and the architecture tests only.
-   - **External clients**: add `Asp.Versioning.Http` with versions in the URL, publish the OpenAPI document behind sign-in, and add rate limits per client (`backend/api-design.md`). **Own apps only**: no versioning, and leave `Asp.Versioning.Http` out of `Directory.Packages.props`.
+   - **External clients**: add `Asp.Versioning.Http` with versions in the URL, and rate limits per client (`backend/api-design.md`). **Own apps only**: no versioning, and leave `Asp.Versioning.Http` out of `Directory.Packages.props`.
    - No database: leave out EF Core, the migration tooling and Testcontainers; the integration tests use `WebApplicationFactory` only.
    - No end-to-end tests: leave out `<Name>.EndToEndTests`. No mutation testing: remove `dotnet-stryker` from `dotnet-tools.json`.
    - **Aspire**: follow `backend/architecture.md#local-orchestration`.
@@ -103,15 +95,15 @@ Then say in a few lines what you'll create (the projects, the test projects, the
    - The first feature, if chosen: entity, configuration, repository, use cases, endpoints or pages, typed client for F1/F2/F3, and tests at every level the standards describe (unit, integration, architecture, bUnit, end to end), all with made-up data. Then the first migration with `dotnet ef migrations add`, never written by hand.
    - The architecture tests from `backend/testing.md#architecture-tests`, adapted to the shape.
    - Delete the template samples (`Class1.cs`, `UnitTest1.cs`, Counter, Weather).
-4. **Infrastructure** (if chosen): `infra/` as in `platform/infrastructure-terraform.md`, sized for the chosen hosts and database. **Restricted** API: the access restrictions, the apps' virtual network integration and the subnet's `Microsoft.Web` service endpoint from `platform/infrastructure-terraform.md#an-api-restricted-to-your-network`, on the API and its staging slot, and `API_NETWORK_RESTRICTED=true` in the owner steps for the deploy environments. Without Terraform, record the restriction in the decision record and the owner steps. If `terraform` is installed, run `terraform fmt -recursive` and `terraform validate` in each environment (`init -backend=false`); if not, say it's unchecked.
+4. **Not in the setup**: `infra/`, the deploy and Terraform workflows, and anything about where the solution is hosted. Leave them to the project's engineers; `AGENTS.md` says hosting isn't decided yet and points to `platform/`.
 
 ## 4. Install what keeps agents on the standards
 
 1. **The standards copy**: copy `$standards` into `docs/standards/`, without `.git/`, `.claude-plugin/` and `plugin/`. It's read-only in the project: updates come only through this skill's "Updating".
-2. **`AGENTS.md`** from `templates/AGENTS.template.md`: fill in every placeholder (product, shapes, projects, hosting, the commit from step 1, commands with the real project names, how to run locally, the personal-data answer). Remove lines that don't apply (no `infra/`, no migrations, no Stryker); keep the "Which standard to read" table and the "What agents never do" list whole.
+2. **`AGENTS.md`** from `templates/AGENTS.template.md`: fill in every placeholder (product, shapes, API clients, projects, hosting as "not decided yet", the commit from step 1, commands with the real project names, how to run locally, the personal-data answer). Remove lines that don't apply (no `infra/`, no migrations, no Stryker); keep the "Which standard to read" table and the "What agents never do" list whole.
 3. **Per-project `AGENTS.md`**: a short one in each `src/` project folder that names the project's role in the shape, what it may reference, and the two or three standards files that govern it. Agents read the nearest `AGENTS.md`.
 4. **Decision records**: `docs/decisions/0000-template.md` from `templates/adr-template.md`, and `docs/decisions/0001-solution-shape.md` (status Accepted) recording the owner's answers and why each was chosen.
-5. **Repository files** from `templates/` (see `templates/README.md`): the GitHub workflows for what was chosen (`ci.yml` always; the deploy and Terraform workflows only with Azure and Terraform), `dependabot.yml` (drop ecosystems not used), `pull_request_template.md`, `CODEOWNERS` (owner's GitHub handle or team if known, else the placeholder, listed in the PR), and the Git hooks in `.githooks/`. Replace `Acme` everywhere and fill in project paths in the workflows.
+5. **Repository files** from `templates/` (see `templates/README.md`): `ci.yml` (not the deploy or Terraform workflows), `dependabot.yml` (NuGet, the .NET SDK and Actions; not Terraform), `pull_request_template.md`, `CODEOWNERS` (owner's GitHub handle or team if known, else the placeholder, listed in the PR), and the Git hooks in `.githooks/`. Replace `Acme` everywhere and fill in project paths in the workflows.
 6. **Agents**:
    - Claude Code: `CLAUDE.md` from `templates/CLAUDE.template.md`, `.claude/settings.json` and `.claude/hooks/verify.sh` (executable), and the review skill in `.claude/skills/standards-review/SKILL.md`.
    - Codex: the review skill in `.agents/skills/standards-review/SKILL.md`. Codex reads `AGENTS.md` and doesn't run Claude's hooks; the Git hooks and CI guard it.
@@ -125,9 +117,9 @@ Then say in a few lines what you'll create (the projects, the test projects, the
      "commit": "<the commit from step 1>",
      "installed": "<YYYY-MM-DD>",
      "choices": {
-       "product": "<Name>", "backend": "B", "frontends": ["F1"], "apiClients": "own", "apiNetwork": "restricted",
-       "signIn": "entra-id", "database": "azure-sql", "personalData": "ordinary",
-       "hosting": "app-service-terraform", "agents": ["claude", "codex"],
+       "product": "<Name>", "backend": "B", "frontends": ["F1"], "apiClients": "own",
+       "signIn": "entra-id", "database": "sql-server", "personalData": "ordinary",
+       "agents": ["claude", "codex"],
        "extras": ["mutation", "end-to-end"]
      }
    }
@@ -152,11 +144,11 @@ Commit on `chore/standards-setup` in a few readable commits (solution skeleton; 
 - what was created, and every guess the owner should confirm;
 - the checks run and their results, and what couldn't be checked;
 - the **owner setup** steps, only those that apply:
-  - fill in the sign-in placeholders: register the apps in Entra (`frontend/blazor-architecture.md`, `platform/security.md`), values in user-secrets locally and Key Vault in Azure;
+  - fill in the sign-in placeholders: register the apps in Entra (`frontend/blazor-architecture.md`, `platform/security.md`), values in user-secrets locally;
   - set the local connection string in user-secrets and start SQL Server (or Aspire);
   - `pwsh tests/<Name>.EndToEndTests/bin/Debug/net11.0/playwright.ps1 install chromium` for the end-to-end tests;
   - protect `main` with a ruleset and turn on secret scanning (`platform/git-and-pull-requests.md#protecting-main`);
-  - the one-time Azure and GitHub setup for deploys (`platform/infrastructure-terraform.md#bootstrap`);
+  - when the engineers choose hosting: `platform/infrastructure-terraform.md`, `platform/ci-cd-github-actions.md` and the deploy and Terraform templates;
   - Codex users: choose its sandbox and approval settings to match `platform/ai-agents.md#guardrails`;
   - every clone: `git config core.hooksPath .githooks` and `dotnet tool restore`.
 
