@@ -28,7 +28,7 @@ npx skills add aliiftikhar/dotnet-engineering-standards --skill dotnet-standards
 
 > Set up a new .NET solution with the engineering standards.
 
-**3. Answer its questions.** It asks these in three batches, recommends an answer for each (marked ✓ here) and says why for your project. Questions marked *several* take more than one answer. The backend is always an HTTP API. The questions cover the solution's structure and tools only: hosting, infrastructure, network access and deployments are left to the project's engineers, with the [platform](platform/) standards and the templates.
+**3. Answer its questions.** It asks these in two batches, recommends an answer for each (marked ✓ here) and says why for your project. Questions marked *several* take more than one answer. The backend is always an HTTP API. The questions cover the solution's structure and tools only: hosting, infrastructure, network access and deployments are left to the project's engineers, with the [platform](platform/) standards and the templates.
 
 | # | Question | Option 1 | Option 2 | Option 3 | Option 4 |
 |---|----------|----------|----------|----------|----------|
@@ -36,14 +36,12 @@ npx skills add aliiftikhar/dotnet-engineering-standards --skill dotnet-standards
 | 2 | **Backend shape** | **A. One project**: `<Name>.Api` with `Api/`, `Application/` and `Infrastructure/` folders. A new product, one team, one host | ✓ **B. Three projects**: `<Name>.Api`, `<Name>.Application`, `<Name>.Infrastructure`. More than one host, or a team of more than three or four | **C. Four projects**: B plus `<Name>.Domain`. A rich domain model that several applications share | |
 | 3 | **Blazor apps** (*several*; none means an API only) | ✓ **F1. Blazor Server**: the UI runs on the server over a SignalR connection. Signed-in business apps | **F2. WebAssembly, standalone**: static files that call the API with tokens from the browser. Admin and internal tools | **F3. Auto, with its own server in front of the API**: renders on the server, then runs in the browser. Public apps with many users or unreliable networks | **F5. MAUI Blazor Hybrid**: a native store app (needs the MAUI workload) |
 | 4 | **API clients** | ✓ **Own apps only**: your frontends, admin tools, jobs and functions. No versioning; changes stay backward compatible for one release | **External clients too**: partners, mobile apps users don't update at once, public integrations. Versioned URLs and rate limits per client | | |
-| 5 | **Sign-in** | ✓ **Microsoft Entra ID**: the organisation's own accounts. Staff and business users | **Microsoft Entra External ID**: customers sign up with email or social accounts | **None yet**: public pages; sign-in added later | |
+| 5 | **Sign-in** | ✓ **Sign-in now**: Microsoft Identity Web, an authorization policy every page and endpoint must pass, and tests for it. Works with Entra ID (staff) or Entra External ID (customers), chosen when you register the app | **None yet**: public pages and endpoints; sign-in added later | | |
 | 6 | **Database** | ✓ **SQL Server with EF Core**: a `DbContext`, migrations, and SQL Server in a container locally and in the integration tests | **None yet**: no `DbContext`, migrations or database tests | | |
 | 7 | **First feature**: one complete example slice for later work to copy | **An entity you name** (for example "customers"): create, list and get, with endpoint, page, migration and tests at every level | **None**: an empty skeleton | | |
-| 8 | **GitHub** | **Create a private repository** and push | **Create a public repository** and push | **Stay local** for now | |
-| 9 | **Agents** that will work on it | **Claude Code**: `CLAUDE.md`, permission rules and the Stop hook | **Codex**: `AGENTS.md` and the review skill; the Git hooks and CI guard it | **Both** | |
-| 10 | **Extras** (*several*) | ✓ **Mutation testing**: Stryker.NET on changed use-case code | ✓ **End-to-end tests**: Playwright with axe accessibility checks (you install the browser) | **Aspire**: runs the apps and database together locally | |
+| 8 | **Extras** (*several*) | ✓ **Mutation testing**: Stryker.NET on changed use-case code | ✓ **End-to-end tests**: Playwright with axe accessibility checks (you install the browser) | **Aspire**: runs the apps and database together locally | |
 
-The shared component library (**F4**) isn't a question: it's added when two of your Blazor apps show the same components. Every project gets `AGENTS.md`, the Git hooks, CI and the `standards-review` skill. Blazor Server calling the use cases without an API (F1a) is described in the standards but not offered by the setup.
+The shared component library (**F4**) isn't a question: it's added when two of your Blazor apps show the same components. Every project gets `AGENTS.md`, the Git hooks, CI, the `standards-review` skill, and the setup for both Claude Code and Codex. When the code is ready it asks whether to create a GitHub repository (private or public) and push. Blazor Server calling the use cases without an API (F1a) is described in the standards but not offered by the setup.
 
 It shows what it will create and waits for your yes.
 
