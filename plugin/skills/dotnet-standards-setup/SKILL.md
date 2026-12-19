@@ -31,49 +31,54 @@ To use a specific release, check out its tag first. Read `README.md` in full (th
 
 Ask in batches with your question tool if you have one (up to four questions each), otherwise as a short numbered list, and wait for the answers. Give each option its one-line meaning, recommend one, and say why in a few words. Skip a question the owner has already answered.
 
-The README's **Get started** table lists the same twelve questions and options for the owner to read beforehand; a change to the questions here changes that table too.
+The README's **Get started** table lists the same thirteen questions and options for the owner to read beforehand; a change to the questions here changes that table too.
 
 **Batch 1: the product**
 
 1. **Product name**: used for namespaces and project names (`<Name>.Api`, `<Name>.Web`). PascalCase, starting with a letter. Also ask for one sentence on what it does and who uses it.
-2. **Backend shape**:
-   - **A. One project**: a single `<Name>.Api` with `Api/`, `Application/` and `Infrastructure/` folders. For a new product with one team and one host.
+2. **Backend shape**. The backend is always an HTTP API (`<Name>.Api`):
+   - **A. One project**: `<Name>.Api` with `Api/`, `Application/` and `Infrastructure/` folders. For a new product with one team and one host.
    - **B. Three projects** (recommended for products expected to grow): `<Name>.Api`, `<Name>.Application`, `<Name>.Infrastructure`. For more than one host, or a team larger than three or four.
    - **C. Four projects**: B plus `<Name>.Domain`. For a rich domain model that several applications share.
-3. **Who calls the backend?**
-   - **Only the Blazor Server web app**: the web app calls the use cases in process (F1a); no API project until a second client arrives. Needs shape B.
-   - **Other clients too** (an admin app, a mobile app, partners, scripts): the backend is an HTTP API.
-   - **Nothing yet: API only**, no frontend.
-4. **Frontends** (multi-select; skip if "API only"):
+3. **Blazor apps** (multi-select). Choosing none means the product is an API only.
    - **F1. Blazor Web App, Interactive Server** (recommended for signed-in business apps): the UI runs on the server over a SignalR connection.
-   - **F2. Blazor WebAssembly, standalone**: static files that call the API with tokens. For admin and internal tools.
+   - **F2. Blazor WebAssembly, standalone**: static files that call the API with tokens from the browser. For admin and internal tools.
    - **F3. Blazor Web App, Auto, with its own server in front of the API**: renders on the server, then runs in the browser. For public apps with many users or unreliable networks.
    - **F5. .NET MAUI Blazor Hybrid**: a native store app (needs the MAUI workload).
-   - **F4. Razor class library** is not a choice: add it when two of the hosts above share components.
+   - The Razor class library (**F4**) isn't a choice: add it when two chosen apps show the same components.
+4. **API clients** (`backend/api-design.md#who-calls-the-api`):
+   - **Own apps only** (recommended unless outside clients are planned): the product's own frontends, admin tools, jobs and functions. No versioning; every change stays backward compatible for one release; OpenAPI in development only.
+   - **External clients too**: partners, mobile apps users don't update at once, public integrations. Versioned URLs (`/v1/...`), a published OpenAPI document, rate limits per client.
 
-**Batch 2: users and data**
+**Batch 2: access and data**
 
-5. **Sign-in**:
+5. **API network access** (`backend/api-design.md#who-calls-the-api`):
+   - **Restricted to your network**: only the product's own servers in Azure reach the API (access restrictions to the apps' subnet). Recommend it when every caller runs on a server: F1, F3, jobs, own clients only.
+   - **Open to the internet**: reachable from anywhere; every request still needs sign-in. Required when browsers or devices call the API directly (F2, F5) or external clients do, unless every user is on the company network or VPN: say so when recommending.
+6. **Sign-in**:
    - **Microsoft Entra ID** (recommended for staff and business users): the organisation's own accounts.
    - **Microsoft Entra External ID**: customers sign up with email or social accounts.
-   - **None yet**: pages are public; add sign-in later (`platform/security.md`).
-6. **Database**:
+   - **None yet**: public pages; sign-in added later (`platform/security.md`).
+7. **Database**:
    - **Azure SQL with EF Core** (recommended): SQL Server in a container locally and in tests.
-   - **None yet**: no `DbContext`, migrations or Testcontainers.
-7. **Personal data**: none; ordinary personal data (names, emails); or special categories, children's data, health or financial data. This sets the personal-data rules in `AGENTS.md` (`platform/security.md#personal-data`) and, for the last, the reminder to do a data protection impact assessment.
-8. **First feature**: the entity for one complete example slice (for example "customers": create, list and get, with its endpoint, page, migration and tests at every level), which later work copies. Or **none**: an empty skeleton.
+   - **None yet**: no `DbContext`, migrations or database tests.
+8. **Personal data**: **none**; **ordinary** (names, emails, addresses); or **sensitive** (special categories, children's, health or financial data). This sets the personal-data rules in `AGENTS.md` (`platform/security.md#personal-data`); sensitive data adds a data protection impact assessment to the owner steps.
 
 **Batch 3: delivery**
 
-9. **Hosting and infrastructure**:
-   - **Azure App Service with Terraform** (recommended): `infra/` for test and production, and the deploy workflows.
-   - **Azure, infrastructure later**: CI now; deploys and `infra/` later.
-   - **Not Azure / decide later**: CI only.
-10. **GitHub**: create the repository and push (private or public, and its name), or keep it local for now.
-11. **Agents** that will work on it: Claude Code, Codex, or both. Claude Code gets `.claude/settings.json` and its Stop hook; both get `AGENTS.md`, the Git hooks and the review skill.
-12. **Extras** (multi-select; recommend all three for a product that matters):
+9. **First feature**: the entity for one complete example slice (for example "customers": create, list and get, with its endpoint, page, migration and tests at every level), which later work copies. Or **none**: an empty skeleton.
+10. **Hosting and infrastructure**:
+    - **Azure App Service with Terraform** (recommended): `infra/` for test and production, and the deploy workflows.
+    - **Azure, infrastructure later**: CI now; deploys and `infra/` later.
+    - **Not Azure, or decide later**: CI only.
+11. **GitHub**: create a **private** repository and push, create a **public** one and push, or **stay local** for now. Ask for the repository name if it's created.
+12. **Agents** that will work on it: **Claude Code** (`CLAUDE.md`, permission rules and the Stop hook), **Codex** (`AGENTS.md` and the review skill; the Git hooks and CI guard it), or **both**.
+
+**Batch 4: extras**
+
+13. **Extras** (multi-select; recommend the first two for a product that matters):
     - **Mutation testing** with Stryker.NET on changed use-case code.
-    - **End-to-end tests** with Playwright and axe accessibility checks (needs a browser download, which the owner does).
+    - **End-to-end tests** with Playwright and axe accessibility checks (the owner installs the browser).
     - **Aspire** for running the apps and database together locally.
 
 Then say in a few lines what you'll create (the projects, the test projects, the files) and wait for the owner's yes.
@@ -84,9 +89,10 @@ Then say in a few lines what you'll create (the projects, the test projects, the
 2. Run the README's **Bootstrap a new solution** steps for the chosen shapes, with `Acme` replaced by the product name and `<standards>` by `$standards`:
    - Leave out the projects for shapes that weren't chosen, and their references and packages.
    - Shape A and Shape C: follow the notes after the block.
-   - **F1a**: no `<Name>.Api`. Create the Shape B class libraries and `<Name>.Web`; the web app references `<Name>.Application` and `<Name>.Infrastructure` and gets the API's backend packages (Mediator, EF Core Design, the EF health check, Azure Monitor) as well as its own; the integration tests are `<Name>.Web.IntegrationTests`, and they and the architecture tests reference `<Name>.Web` (`frontend/blazor-architecture.md#f1a-calling-use-cases-in-process`).
    - **F4**: create `<Name>.UI` only when two chosen hosts show the same components.
    - **F5**: `dotnet new maui-blazor-web` (`frontend/blazor-architecture.md`); if the MAUI workload is missing, tell the owner and leave F5 out.
+   - No Blazor app: the API, its tests and the architecture tests only.
+   - **External clients**: add `Asp.Versioning.Http` with versions in the URL, publish the OpenAPI document behind sign-in, and add rate limits per client (`backend/api-design.md`). **Own apps only**: no versioning, and leave `Asp.Versioning.Http` out of `Directory.Packages.props`.
    - No database: leave out EF Core, the migration tooling and Testcontainers; the integration tests use `WebApplicationFactory` only.
    - No end-to-end tests: leave out `<Name>.EndToEndTests`. No mutation testing: remove `dotnet-stryker` from `dotnet-tools.json`.
    - **Aspire**: follow `backend/architecture.md#local-orchestration`.
@@ -95,9 +101,9 @@ Then say in a few lines what you'll create (the projects, the test projects, the
    - `Program.cs` for each host: the API from `backend/codebase-rules.md` and `backend/api-design.md` (ProblemDetails, health checks `/health/live` and `/health/ready`, security headers, OpenAPI with Scalar in development, Azure Monitor only when its connection string is set); the web apps from `frontend/blazor-architecture.md` for their shape, sign-in included.
    - Sign-in: configuration with placeholders (`<tenant id>`, `<client id>`) and a comment saying where the values come from; never real values. Without sign-in, leave the authorization fallback policy out and say so in `AGENTS.md`.
    - The first feature, if chosen: entity, configuration, repository, use cases, endpoints or pages, typed client for F1/F2/F3, and tests at every level the standards describe (unit, integration, architecture, bUnit, end to end), all with made-up data. Then the first migration with `dotnet ef migrations add`, never written by hand.
-   - The architecture tests from `backend/testing.md#architecture-tests`, adapted to the shape (and to F1a's rule that components don't use Infrastructure or EF Core).
+   - The architecture tests from `backend/testing.md#architecture-tests`, adapted to the shape.
    - Delete the template samples (`Class1.cs`, `UnitTest1.cs`, Counter, Weather).
-4. **Infrastructure** (if chosen): `infra/` as in `platform/infrastructure-terraform.md`, sized for the chosen hosts and database. If `terraform` is installed, run `terraform fmt -recursive` and `terraform validate` in each environment (`init -backend=false`); if not, say it's unchecked.
+4. **Infrastructure** (if chosen): `infra/` as in `platform/infrastructure-terraform.md`, sized for the chosen hosts and database. **Restricted** API: the access restrictions, the apps' virtual network integration and the subnet's `Microsoft.Web` service endpoint from `platform/infrastructure-terraform.md#an-api-restricted-to-your-network`, on the API and its staging slot, and `API_NETWORK_RESTRICTED=true` in the owner steps for the deploy environments. Without Terraform, record the restriction in the decision record and the owner steps. If `terraform` is installed, run `terraform fmt -recursive` and `terraform validate` in each environment (`init -backend=false`); if not, say it's unchecked.
 
 ## 4. Install what keeps agents on the standards
 
@@ -119,7 +125,7 @@ Then say in a few lines what you'll create (the projects, the test projects, the
      "commit": "<the commit from step 1>",
      "installed": "<YYYY-MM-DD>",
      "choices": {
-       "product": "<Name>", "backend": "B", "backendClients": "api", "frontends": ["F1"],
+       "product": "<Name>", "backend": "B", "frontends": ["F1"], "apiClients": "own", "apiNetwork": "restricted",
        "signIn": "entra-id", "database": "azure-sql", "personalData": "ordinary",
        "hosting": "app-service-terraform", "agents": ["claude", "codex"],
        "extras": ["mutation", "end-to-end"]

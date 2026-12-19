@@ -28,6 +28,7 @@ jobs:
       API_APP_NAME: ${{ vars.API_APP_NAME }}
       WEB_APP_NAME: ${{ vars.WEB_APP_NAME }}
       SQL_SERVER_NAME: ${{ vars.SQL_SERVER_NAME }}
+      API_NETWORK_RESTRICTED: ${{ vars.API_NETWORK_RESTRICTED }}
       SQL_DATABASE_NAME: ${{ vars.SQL_DATABASE_NAME }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -47,6 +48,7 @@ jobs:
       - name: Allow this runner through the database firewall
         run: |
           runner_ip=$(curl --fail --silent --show-error https://api.ipify.org)
+          echo "RUNNER_IP=$runner_ip" >> "$GITHUB_ENV"
           az sql server firewall-rule create --resource-group "$RESOURCE_GROUP" --server "$SQL_SERVER_NAME" \
             --name "github-run-${GITHUB_RUN_ID}" --start-ip-address "$runner_ip" --end-ip-address "$runner_ip" --output none
 
@@ -63,6 +65,16 @@ jobs:
           az sql server firewall-rule delete --resource-group "$RESOURCE_GROUP" --server "$SQL_SERVER_NAME"
           --name "github-run-${GITHUB_RUN_ID}" --output none
 
+      # An API restricted to the apps' network refuses the runner, so the staging slot allows it for
+      # this run only. Access restrictions belong to the slot and don't move with a swap.
+      - name: Allow this runner to reach the API's staging slot
+        if: env.API_NETWORK_RESTRICTED == 'true'
+        run: |
+          runner_ip=${RUNNER_IP:-$(curl --fail --silent --show-error https://api.ipify.org)}
+          az webapp config access-restriction add --resource-group "$RESOURCE_GROUP" --name "$API_APP_NAME" \
+            --slot staging --rule-name "github-run-${GITHUB_RUN_ID}" --action Allow \
+            --ip-address "${runner_ip}/32" --priority 50 --output none
+
       - name: Deploy the API
         run: |
           az webapp deploy --resource-group "$RESOURCE_GROUP" --name "$API_APP_NAME" --slot staging \
@@ -71,6 +83,12 @@ jobs:
           curl --fail --silent --show-error --retry 10 --retry-delay 6 --retry-all-errors "https://${host}/health/ready"
           az webapp deployment slot swap --resource-group "$RESOURCE_GROUP" --name "$API_APP_NAME" \
             --slot staging --target-slot production
+
+      - name: Remove the runner's access to the API's staging slot
+        if: always() && env.API_NETWORK_RESTRICTED == 'true'
+        run: >-
+          az webapp config access-restriction remove --resource-group "$RESOURCE_GROUP" --name "$API_APP_NAME"
+          --slot staging --rule-name "github-run-${GITHUB_RUN_ID}" --output none
 
       - name: Deploy the web app
         run: |

@@ -79,7 +79,7 @@ Current on 2026-12-19. Dependabot keeps them current; to pin a new action, look 
 | `production` | Deploys and Terraform applies to production | Required reviewers (not the person who started the run), and only the `main` branch |
 | `test-plan`, `production-plan` | Terraform plans in pull requests | None. They hold a read-only identity, so a plan can't change anything |
 
-Each environment holds the variables its jobs need: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, and for deploys `RESOURCE_GROUP`, `API_APP_NAME`, `WEB_APP_NAME`, `SQL_SERVER_NAME` and `SQL_DATABASE_NAME`.
+Each environment holds the variables its jobs need: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, and for deploys `RESOURCE_GROUP`, `API_APP_NAME`, `WEB_APP_NAME`, `SQL_SERVER_NAME` and `SQL_DATABASE_NAME`, plus `API_NETWORK_RESTRICTED` (`true` when the API accepts only your network: [restricted API](infrastructure-terraform.md#an-api-restricted-to-your-network)).
 
 ## Sign in to Azure with OIDC
 
