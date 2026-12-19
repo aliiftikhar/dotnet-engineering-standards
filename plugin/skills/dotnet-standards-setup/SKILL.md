@@ -31,11 +31,11 @@ To use a specific release, check out its tag first. Read `README.md` in full (th
 
 Ask in batches with your question tool if you have one (up to four questions each), otherwise as a short numbered list, and wait for the answers. Give each option its one-line meaning, recommend one, and say why in a few words. Skip a question the owner has already answered.
 
-The README's **Get started** table lists the same eleven questions and options for the owner to read beforehand; a change to the questions here changes that table too.
+The README's **Get started** table lists the same ten questions and options for the owner to read beforehand; a change to the questions here changes that table too.
 
 **Batch 1: the product**
 
-1. **Product name**: used for namespaces and project names (`<Name>.Api`, `<Name>.Web`). PascalCase, starting with a letter. Also ask for one sentence on what it does and who uses it.
+1. **Product name**: used for namespaces and project names (`<Name>.Api`, `<Name>.Web`). PascalCase, starting with a letter. Also ask for one sentence on what it does and who uses it. If that sentence shows the product will hold sensitive personal data (special categories, children's, health or financial data), say so in `AGENTS.md`'s opening paragraph and add a data protection impact assessment to the owner steps (`platform/security.md#personal-data`).
 2. **Backend shape**. The backend is always an HTTP API (`<Name>.Api`):
    - **A. One project**: `<Name>.Api` with `Api/`, `Application/` and `Infrastructure/` folders. For a new product with one team and one host.
    - **B. Three projects** (recommended for products expected to grow): `<Name>.Api`, `<Name>.Application`, `<Name>.Infrastructure`. For more than one host, or a team larger than three or four.
@@ -50,7 +50,7 @@ The README's **Get started** table lists the same eleven questions and options f
    - **Own apps only** (recommended unless outside clients are planned): the product's own frontends, admin tools, jobs and functions. No versioning; every change stays backward compatible for one release.
    - **External clients too**: partners, mobile apps users don't update at once, public integrations. Versioned URLs (`/v1/...`) and rate limits per client.
 
-**Batch 2: users and data**
+**Batch 2: sign-in, data and the first feature**
 
 5. **Sign-in**:
    - **Microsoft Entra ID** (recommended for staff and business users): the organisation's own accounts.
@@ -59,14 +59,13 @@ The README's **Get started** table lists the same eleven questions and options f
 6. **Database**:
    - **SQL Server with EF Core** (recommended): a `DbContext`, migrations, and SQL Server in a container locally and in the integration tests.
    - **None yet**: no `DbContext`, migrations or database tests.
-7. **Personal data**: **none**; **ordinary** (names, emails, addresses); or **sensitive** (special categories, children's, health or financial data). This sets the personal-data rules in `AGENTS.md` (`platform/security.md#personal-data`); sensitive data adds a data protection impact assessment to the owner steps.
-8. **First feature**: the entity for one complete example slice (for example "customers": create, list and get, with its endpoint, page, migration and tests at every level), which later work copies. Or **none**: an empty skeleton.
+7. **First feature**: the entity for one complete example slice (for example "customers": create, list and get, with its endpoint, page, migration and tests at every level), which later work copies. Or **none**: an empty skeleton.
 
 **Batch 3: the repository and tools**
 
-9. **GitHub**: create a **private** repository and push, create a **public** one and push, or **stay local** for now. Ask for the repository name if it's created.
-10. **Agents** that will work on it: **Claude Code** (`CLAUDE.md`, permission rules and the Stop hook), **Codex** (`AGENTS.md` and the review skill; the Git hooks and CI guard it), or **both**.
-11. **Extras** (multi-select; recommend the first two for a product that matters):
+8. **GitHub**: create a **private** repository and push, create a **public** one and push, or **stay local** for now. Ask for the repository name if it's created.
+9. **Agents** that will work on it: **Claude Code** (`CLAUDE.md`, permission rules and the Stop hook), **Codex** (`AGENTS.md` and the review skill; the Git hooks and CI guard it), or **both**.
+10. **Extras** (multi-select; recommend the first two for a product that matters):
     - **Mutation testing** with Stryker.NET on changed use-case code.
     - **End-to-end tests** with Playwright and axe accessibility checks (the owner installs the browser).
     - **Aspire** for running the apps and database together locally.
@@ -100,7 +99,7 @@ Then say in a few lines what you'll create (the projects, the test projects, the
 ## 4. Install what keeps agents on the standards
 
 1. **The standards copy**: copy `$standards` into `docs/standards/`, without `.git/`, `.claude-plugin/` and `plugin/`. It's read-only in the project: updates come only through this skill's "Updating".
-2. **`AGENTS.md`** from `templates/AGENTS.template.md`: fill in every placeholder (product, shapes, API clients, projects, hosting as "not decided yet", the commit from step 1, commands with the real project names, how to run locally, the personal-data answer). Remove lines that don't apply (no `infra/`, no migrations, no Stryker); keep the "Which standard to read" table and the "What agents never do" list whole.
+2. **`AGENTS.md`** from `templates/AGENTS.template.md`: fill in every placeholder (product, shapes, API clients, projects, hosting as "not decided yet", the commit from step 1, commands with the real project names, how to run locally). Remove lines that don't apply (no `infra/`, no migrations, no Stryker); keep the "Which standard to read" table and the "What agents never do" list whole.
 3. **Per-project `AGENTS.md`**: a short one in each `src/` project folder that names the project's role in the shape, what it may reference, and the two or three standards files that govern it. Agents read the nearest `AGENTS.md`.
 4. **Decision records**: `docs/decisions/0000-template.md` from `templates/adr-template.md`, and `docs/decisions/0001-solution-shape.md` (status Accepted) recording the owner's answers and why each was chosen.
 5. **Repository files** from `templates/` (see `templates/README.md`): `ci.yml` (not the deploy or Terraform workflows), `dependabot.yml` (NuGet, the .NET SDK and Actions; not Terraform), `pull_request_template.md`, `CODEOWNERS` (owner's GitHub handle or team if known, else the placeholder, listed in the PR), and the Git hooks in `.githooks/`. Replace `Acme` everywhere and fill in project paths in the workflows.
@@ -118,7 +117,7 @@ Then say in a few lines what you'll create (the projects, the test projects, the
      "installed": "<YYYY-MM-DD>",
      "choices": {
        "product": "<Name>", "backend": "B", "frontends": ["F1"], "apiClients": "own",
-       "signIn": "entra-id", "database": "sql-server", "personalData": "ordinary",
+       "signIn": "entra-id", "database": "sql-server",
        "agents": ["claude", "codex"],
        "extras": ["mutation", "end-to-end"]
      }
@@ -161,7 +160,7 @@ If the owner also uses the agentic SDLC kit (https://github.com/aliiftikhar/agen
 Don't restructure working code. Bring the guidance and the checks in, and list the gaps.
 
 1. Get the standards (step 1). Read the solution: projects, references, packages, test projects, `.editorconfig`, `Directory.*.props`, `AGENTS.md`/`CLAUDE.md`, workflows.
-2. Ask only what the code doesn't answer: which backend and frontend shapes it is closest to (or is growing into), the personal-data question, the agents, and whether to bring in the strict build settings now or in stages.
+2. Ask only what the code doesn't answer: which backend and frontend shapes it is closest to (or is growing into), the agents, and whether to bring in the strict build settings now or in stages.
 3. On a branch `chore/adopt-standards`, add the standards copy, `AGENTS.md` (merged into any existing one: keep the owner's rules, and where they conflict with the standards, keep the owner's and record it), the per-project `AGENTS.md` files, the review skill, the agent guardrails and Git hooks, `.dotnet-standards.json` with `"mode": "adopt"`, and an ADR for each place the solution knowingly differs.
 4. Build settings: add the templates' `.editorconfig` and `Directory.Build.props` only if the owner chose "now". Run the build; if analyzers or warnings-as-errors fail it, show the owner the counts by rule and ask: fix them in this branch, or keep the stricter rules at `suggestion` severity and raise them one rule at a time in later pull requests (record which in the ADR).
 5. Write `docs/standards-gaps.md`: what differs from the standards (structure, error handling, tests, security, CI), most important first, each with the standards file it comes from. Don't fix these here unless the owner asks; each becomes its own change.

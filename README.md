@@ -38,11 +38,10 @@ npx skills add aliiftikhar/dotnet-engineering-standards --skill dotnet-standards
 | 4 | **API clients** | ✓ **Own apps only**: your frontends, admin tools, jobs and functions. No versioning; changes stay backward compatible for one release | **External clients too**: partners, mobile apps users don't update at once, public integrations. Versioned URLs and rate limits per client | | |
 | 5 | **Sign-in** | ✓ **Microsoft Entra ID**: the organisation's own accounts. Staff and business users | **Microsoft Entra External ID**: customers sign up with email or social accounts | **None yet**: public pages; sign-in added later | |
 | 6 | **Database** | ✓ **SQL Server with EF Core**: a `DbContext`, migrations, and SQL Server in a container locally and in the integration tests | **None yet**: no `DbContext`, migrations or database tests | | |
-| 7 | **Personal data** it holds | **None** | **Ordinary**: names, emails, addresses | **Sensitive**: special categories, children's, health or financial data. Adds a data protection impact assessment to the owner steps | |
-| 8 | **First feature**: one complete example slice for later work to copy | **An entity you name** (for example "customers"): create, list and get, with endpoint, page, migration and tests at every level | **None**: an empty skeleton | | |
-| 9 | **GitHub** | **Create a private repository** and push | **Create a public repository** and push | **Stay local** for now | |
-| 10 | **Agents** that will work on it | **Claude Code**: `CLAUDE.md`, permission rules and the Stop hook | **Codex**: `AGENTS.md` and the review skill; the Git hooks and CI guard it | **Both** | |
-| 11 | **Extras** (*several*) | ✓ **Mutation testing**: Stryker.NET on changed use-case code | ✓ **End-to-end tests**: Playwright with axe accessibility checks (you install the browser) | **Aspire**: runs the apps and database together locally | |
+| 7 | **First feature**: one complete example slice for later work to copy | **An entity you name** (for example "customers"): create, list and get, with endpoint, page, migration and tests at every level | **None**: an empty skeleton | | |
+| 8 | **GitHub** | **Create a private repository** and push | **Create a public repository** and push | **Stay local** for now | |
+| 9 | **Agents** that will work on it | **Claude Code**: `CLAUDE.md`, permission rules and the Stop hook | **Codex**: `AGENTS.md` and the review skill; the Git hooks and CI guard it | **Both** | |
+| 10 | **Extras** (*several*) | ✓ **Mutation testing**: Stryker.NET on changed use-case code | ✓ **End-to-end tests**: Playwright with axe accessibility checks (you install the browser) | **Aspire**: runs the apps and database together locally | |
 
 The shared component library (**F4**) isn't a question: it's added when two of your Blazor apps show the same components. Every project gets `AGENTS.md`, the Git hooks, CI and the `standards-review` skill. Blazor Server calling the use cases without an API (F1a) is described in the standards but not offered by the setup.
 
