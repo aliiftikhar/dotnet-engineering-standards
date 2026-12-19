@@ -9,6 +9,8 @@
 /.githooks/                         @your-org/maintainers
 /.claude/                           @your-org/maintainers
 /.codex/                            @your-org/maintainers
+/.agents/                           @your-org/maintainers
+/docs/standards/                    @your-org/maintainers
 /scripts/                           @your-org/maintainers
 /AGENTS.md                          @your-org/maintainers
 

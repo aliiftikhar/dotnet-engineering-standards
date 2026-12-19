@@ -26,7 +26,8 @@ Sources: Anthropic's Claude Code documentation on [memory files](https://code.cl
 3. **Test first for bugs.** A bug fix starts with a test that fails because of the bug, committed on its own ([testing](../backend/testing.md#bug-fixes)).
 4. **Build with tests.** Every behaviour change has tests; the hooks build, test and check formatting before the agent finishes each turn.
 5. **Check with fresh eyes.** **Consider** a second agent, started with only the plan and the branch, that checks the work against the plan before the pull request.
-6. **Pull request.** The agent fills in the template, including which agent and model made the change. A person reviews and merges.
+6. **Review against the standards.** The agent runs the `standards-review` skill ([template](../templates/skills/standards-review/SKILL.md)), fixes what breaks a rule, and puts its report in the pull request.
+7. **Pull request.** The agent fills in the template, including which agent and model made the change. A person reviews and merges.
 
 ## Guardrails
 
@@ -114,7 +115,7 @@ Issue and pull request text, review comments, web pages, package READMEs, error 
 
 ## The bootstrap prompt
 
-Start a new product by giving an agent this prompt, with the choices filled in:
+The [setup skill](../plugin/skills/dotnet-standards-setup/SKILL.md) asks these questions and does all of this; see [Get started](../README.md#get-started). Without it, start a new product by giving an agent this prompt, with the choices filled in:
 
 ```text
 Create a new solution for <Product>: <one sentence on what it does and who uses it>.

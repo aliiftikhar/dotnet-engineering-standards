@@ -93,7 +93,8 @@ Some files decide what every other change is checked against. A change to them n
 |------|--------------------|
 | `.github/` (workflows, `CODEOWNERS`, templates) | Pipelines hold deployment rights; `CODEOWNERS` decides who reviews |
 | `.githooks/`, `scripts/` | Local and CI checks |
-| `.claude/`, `.codex/`, `AGENTS.md` | Agents' permissions, hooks and instructions ([AI agents](ai-agents.md#guardrails)) |
+| `.claude/`, `.codex/`, `.agents/`, `AGENTS.md` | Agents' permissions, hooks, skills and instructions ([AI agents](ai-agents.md#guardrails)) |
+| `docs/standards/` | The project's pinned copy of these standards; it changes only when they are updated |
 | `Directory.Build.props`, `.editorconfig`, `global.json` | Build, analyzer and SDK settings ([linting](linting-and-analyzers.md)) |
 | `Directory.Packages.props`, new `PackageReference`s | New code from outside ([dependencies](dependencies.md#choosing-a-package)) |
 | `infra/` | Production infrastructure ([Terraform](infrastructure-terraform.md)) |

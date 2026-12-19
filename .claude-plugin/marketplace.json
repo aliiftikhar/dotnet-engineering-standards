@@ -1,0 +1,17 @@
+{
+  "name": "dotnet-engineering-standards",
+  "owner": {
+    "name": "aliiftikhar"
+  },
+  "metadata": {
+    "description": "Engineering standards for .NET APIs and Blazor apps on Azure, with a setup skill that builds a new solution to them."
+  },
+  "plugins": [
+    {
+      "name": "dotnet-standards",
+      "source": "./plugin",
+      "description": "Sets up a new .NET solution (or adopts an existing one) to the engineering standards: asks which backend and Blazor shapes, sign-in, data, hosting and agents you want, builds the solution with tests, and installs the instructions, analyzers, checks and guardrails that keep agents following the standards.",
+      "category": "development"
+    }
+  ]
+}
