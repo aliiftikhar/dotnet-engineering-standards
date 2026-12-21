@@ -13,6 +13,8 @@ Work in the folder the owner opened. Say what you're doing as you go, a line or 
 
 - **Mode.** If `.dotnet-standards.json` exists, follow "Updating" at the end. If the folder has a `.sln`/`.slnx` or `.csproj` files, it's **adopt**: follow "Adopting an existing solution". Otherwise it's **new**: the folder is empty or holds only a README, a licence or `.git`.
 - **Tools.** Check `dotnet --version` (the standards' `global.json` pins the SDK band: install that SDK if it's missing, or ask the owner to), `git`, `python3`. Docker is needed for the integration tests and `gh` (signed in) only to create the GitHub repository. Report what's missing; don't install system tools without asking.
+- **Git identity.** Check `git config user.name` and `git config user.email`. If either is missing, ask the owner which name and email to commit with (for a public repository, suggest their GitHub noreply address) and set them for this repository only. **Never** take a name or email from anywhere else, such as the account you run under or the environment. If nobody can answer, use `Setup <setup@example.invalid>` for this repository and list it in the hand-over.
+- **Templates and workloads** (`dotnet new install`, `dotnet workload install`) change the owner's machine: ask first, and list what you installed.
 - **Never** sign in anywhere, type or ask for secrets, create Azure or GitHub resources, or push without the owner's yes.
 
 ## 1. Get the standards
@@ -86,7 +88,7 @@ Then say in a few lines what you'll create (the projects, the test projects, the
 3. Do the README's **Then** steps, writing the code from the standards, not from memory:
    - `Program.cs` for each host: the API from `backend/codebase-rules.md` and `backend/api-design.md` (ProblemDetails, health checks `/health/live` and `/health/ready`, security headers, OpenAPI with Scalar in development, Azure Monitor only when its connection string is set); the web apps from `frontend/blazor-architecture.md` for their shape, sign-in included.
    - Sign-in: configuration with placeholders (`<tenant id>`, `<client id>`) and a comment saying where the values come from; never real values. Without sign-in, leave the authorization fallback policy out and say so in `AGENTS.md`.
-   - The first feature, if chosen: entity, configuration, repository, use cases, endpoints or pages, typed client for F1/F2/F3, and tests at every level the standards describe (unit, integration, architecture, bUnit, end to end), all with made-up data. Then the first migration with `dotnet ef migrations add`, never written by hand.
+   - The first feature, if chosen, and only that feature (list anything more you think it needs as a suggestion, don't build it): entity, configuration, repository, use cases, endpoints or pages, typed client for F1/F2/F3, and tests at every level the standards describe (unit, integration, architecture, bUnit, end to end), all with made-up data. Then the first migration with `dotnet ef migrations add`, never written by hand.
    - The architecture tests from `backend/testing.md#architecture-tests`, adapted to the shape.
    - Delete the template samples (`Class1.cs`, `UnitTest1.cs`, Counter, Weather).
 4. **Not in the setup**: `infra/`, the deploy and Terraform workflows, and anything about where the solution is hosted. Leave them to the project's engineers; `AGENTS.md` says hosting isn't decided yet and points to `platform/`.
@@ -99,7 +101,7 @@ Then say in a few lines what you'll create (the projects, the test projects, the
 4. **Decision records**: `docs/decisions/0000-template.md` from `templates/adr-template.md`, and `docs/decisions/0001-solution-shape.md` (status Accepted) recording the owner's answers and why each was chosen.
 5. **Repository files** from `templates/` (see `templates/README.md`): `ci.yml` (not the deploy or Terraform workflows), `dependabot.yml` (NuGet, the .NET SDK and Actions; not Terraform), `pull_request_template.md`, `CODEOWNERS` (owner's GitHub handle or team if known, else the placeholder, listed in the PR), and the Git hooks in `.githooks/`. Replace `Acme` everywhere and fill in project paths in the workflows.
 6. **Agents**: install both, whichever the owner uses today; the files are small and teams change agents.
-   - Claude Code: `CLAUDE.md` from `templates/CLAUDE.template.md`, `.claude/settings.json` and `.claude/hooks/verify.sh` (executable), and the review skill in `.claude/skills/standards-review/SKILL.md`.
+   - Claude Code: `CLAUDE.md` from `templates/CLAUDE.template.md`, `.claude/hooks/verify.sh` (executable), and the review skill in `.claude/skills/standards-review/SKILL.md`. `.claude/settings.json` comes last (step 9).
    - Codex: the review skill in `.agents/skills/standards-review/SKILL.md`. Codex reads `AGENTS.md` and doesn't run Claude's hooks; the Git hooks and CI guard it.
    - The review skill comes from `templates/skills/standards-review/SKILL.md`.
 7. **Turn on the Git hooks**: `git config core.hooksPath .githooks`, then `dotnet tool restore`.
@@ -117,6 +119,8 @@ Then say in a few lines what you'll create (the projects, the test projects, the
      }
    }
    ```
+
+9. **Last: `.claude/settings.json`** from `templates/claude/settings.json`. Install it only after every file above is written and the Git hooks are on: from then on its rules ask before any edit to a protected path (`AGENTS.md`, `.github/`, `.githooks/`, `docs/standards/`, the build files) and deny changing `core.hooksPath`, which applies to you too. If you must change a protected file after this, say so and expect the owner to approve it.
 
 ## 5. Prove it works
 
@@ -155,7 +159,7 @@ Don't restructure working code. Bring the guidance and the checks in, and list t
 
 1. Get the standards (step 1). Read the solution: projects, references, packages, test projects, `.editorconfig`, `Directory.*.props`, `AGENTS.md`/`CLAUDE.md`, workflows.
 2. Ask only what the code doesn't answer: which backend and frontend shapes it is closest to (or is growing into), and whether to bring in the strict build settings now or in stages.
-3. On a branch `chore/adopt-standards`, add the standards copy, `AGENTS.md` (merged into any existing one: keep the owner's rules, and where they conflict with the standards, keep the owner's and record it), the per-project `AGENTS.md` files, the review skill, the agent guardrails and Git hooks, `.dotnet-standards.json` with `"mode": "adopt"`, and an ADR for each place the solution knowingly differs.
+3. On a branch `chore/adopt-standards`, add the standards copy, `AGENTS.md` (merged into any existing one: keep the owner's rules, and where they conflict with the standards, keep the owner's and record it), the per-project `AGENTS.md` files, the review skill, the agent guardrails and Git hooks, `.dotnet-standards.json` with `"mode": "adopt"`, and an ADR for each place the solution knowingly differs. As for a new solution, `.claude/settings.json` goes in last (step 4.9).
 4. Build settings: add the templates' `.editorconfig` and `Directory.Build.props` only if the owner chose "now". Run the build; if analyzers or warnings-as-errors fail it, show the owner the counts by rule and ask: fix them in this branch, or keep the stricter rules at `suggestion` severity and raise them one rule at a time in later pull requests (record which in the ADR).
 5. Write `docs/standards-gaps.md`: what differs from the standards (structure, error handling, tests, security, CI), most important first, each with the standards file it comes from. Don't fix these here unless the owner asks; each becomes its own change.
 6. Prove (step 5) and hand over (step 6) as for a new solution.
