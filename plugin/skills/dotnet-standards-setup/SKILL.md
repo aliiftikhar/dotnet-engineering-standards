@@ -86,9 +86,9 @@ Then say in a few lines what you'll create (the projects, the test projects, the
    - **Aspire**: follow `backend/architecture.md#local-orchestration`.
    - In `Directory.Packages.props`, delete the versions of packages the solution doesn't use.
 3. Do the README's **Then** steps, writing the code from the standards, not from memory:
-   - `Program.cs` for each host: the API from `backend/codebase-rules.md` and `backend/api-design.md` (ProblemDetails, health checks `/health/live` and `/health/ready`, security headers, OpenAPI with Scalar in development, Azure Monitor only when its connection string is set); the web apps from `frontend/blazor-architecture.md` for their shape, sign-in included.
+   - `Program.cs` for each host: the API from `backend/codebase-rules.md` and `backend/api-design.md` (ProblemDetails, health checks `/health/live` and `/health/ready`, security headers, OpenAPI with Scalar in development, Azure Monitor only when its connection string is set); the web apps from `frontend/blazor-architecture.md` for their shape, sign-in included, each with the security headers and Content Security Policy that `platform/security.md#security-headers` gives for its shape. These are part of the skeleton, not extras to suggest.
    - Sign-in: configuration with placeholders (`<tenant id>`, `<client id>`) and a comment saying where the values come from; never real values. Without sign-in, leave the authorization fallback policy out and say so in `AGENTS.md`.
-   - The first feature, if chosen, and only that feature (list anything more you think it needs as a suggestion, don't build it): entity, configuration, repository, use cases, endpoints or pages, typed client for F1/F2/F3, and tests at every level the standards describe (unit, integration, architecture, bUnit, end to end), all with made-up data. Then the first migration with `dotnet ef migrations add`, never written by hand.
+   - The first feature, if chosen, with only the operations described here (list further operations or screens as suggestions, don't build them): entity, configuration, repository, use cases, endpoints or pages, typed client for F1/F2/F3, and tests at every level the standards describe (unit, integration, architecture, bUnit, end to end), all with made-up data. Then the first migration with `dotnet ef migrations add`, never written by hand.
    - The architecture tests from `backend/testing.md#architecture-tests`, adapted to the shape.
    - Delete the template samples (`Class1.cs`, `UnitTest1.cs`, Counter, Weather).
 4. **Not in the setup**: `infra/`, the deploy and Terraform workflows, and anything about where the solution is hosted. Leave them to the project's engineers; `AGENTS.md` says hosting isn't decided yet and points to `platform/`.
@@ -120,7 +120,7 @@ Then say in a few lines what you'll create (the projects, the test projects, the
    }
    ```
 
-9. **Last: `.claude/settings.json`** from `templates/claude/settings.json`. Install it only after every file above is written and the Git hooks are on: from then on its rules ask before any edit to a protected path (`AGENTS.md`, `.github/`, `.githooks/`, `docs/standards/`, the build files) and deny changing `core.hooksPath`, which applies to you too. If you must change a protected file after this, say so and expect the owner to approve it.
+9. **Last: `.claude/settings.json`** from `templates/claude/settings.json`. Claude Code asks the owner before writing this file; say what it is when it asks. If it's refused, put the `cp` command in the hand-over. Install it only after every file above is written and the Git hooks are on: from then on its rules ask before any edit to a protected path (`AGENTS.md`, `.github/`, `.githooks/`, `docs/standards/`, the build files) and deny changing `core.hooksPath`, which applies to you too. If you must change a protected file after this, say so and expect the owner to approve it.
 
 ## 5. Prove it works
 
