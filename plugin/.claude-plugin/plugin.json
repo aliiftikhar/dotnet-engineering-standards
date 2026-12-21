@@ -1,7 +1,7 @@
 {
   "name": "dotnet-standards",
   "version": "1.0.0",
-  "description": "Sets up a new .NET solution (or adopts an existing one) to the engineering standards: asks which backend and Blazor shapes, sign-in, data, hosting and agents you want, builds the solution with tests, and installs the instructions, analyzers, checks and guardrails that keep agents following the standards.",
+  "description": "Sets up a new .NET solution (or adopts an existing one) to the engineering standards: asks about the solution's structure (backend shape, Blazor apps, API clients, sign-in, database, first feature, extras), builds the solution with tests, and installs the instructions, analyzers, checks and guardrails that keep agents following the standards.",
   "author": {
     "name": "aliiftikhar"
   },
