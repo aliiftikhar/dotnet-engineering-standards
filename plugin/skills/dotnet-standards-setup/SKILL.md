@@ -1,6 +1,6 @@
 ---
 name: dotnet-standards-setup
-description: Set up a new .NET solution to the dotnet-engineering-standards (ASP.NET Core API, Blazor, EF Core), adopt the standards in an existing .NET repository, or update a project to a newer version of them. Asks for the backend shape (A, B or C), the Blazor shapes, sign-in, data, hosting, CI/CD and agents, builds the solution with tests, and installs AGENTS.md, a copy of the standards, analyzers, hooks, CI and agent guardrails so agents keep following the standards. Use when the user wants to start a .NET project "with the engineering standards", bootstrap a solution, adopt or update the standards.
+description: Set up a new .NET solution to the dotnet-engineering-standards (ASP.NET Core API, Blazor, EF Core), adopt the standards in an existing .NET repository, or update a project to a newer version of them. Asks eight questions about the solution's structure (product, backend shape A, B or C, Blazor apps, API clients, sign-in, database, first feature, extras), builds the solution with tests, and installs AGENTS.md, a copy of the standards, analyzers, hooks, CI and guardrails for Claude Code and Codex so agents keep following the standards. Leaves hosting to the project's engineers. Use when the user wants to start a .NET project "with the engineering standards", bootstrap a solution, adopt or update the standards.
 ---
 
 # Set up a .NET solution to the engineering standards
