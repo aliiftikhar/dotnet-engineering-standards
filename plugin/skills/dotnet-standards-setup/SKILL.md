@@ -155,7 +155,7 @@ Commit on `chore/standards-setup` in a few readable commits (solution skeleton; 
 
 End by telling the owner where the solution is, the PR link if there is one, and the first thing to try: ask an agent for a small change and watch it read `AGENTS.md`, follow the standards and run the review skill before the pull request.
 
-If the owner also uses the agentic SDLC kit (https://github.com/aliiftikhar/agentic-dotnet-sdlc), it goes on after this setup is merged; it merges its own `AGENTS.md`, hooks and CI into the files this setup created.
+If the owner also uses the agentic SDLC kit (https://github.com/aliiftikhar/agentic-dotnet-sdlc), it goes on after this setup is merged. It reads the project's `AGENTS.md` and `docs/standards/` for how the code is built, keeps this setup's hooks, CI and build files, and adds the steps of a change.
 
 ## Adopting an existing solution
 

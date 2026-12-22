@@ -398,6 +398,7 @@ dotnet stryker --project Acme.Application.csproj --since:main \
 - **Do** add or strengthen tests to kill survivors. **Never** change production code to make a mutant disappear.
 - When a mutant can't be killed because the change has no observable effect, disable it where it is, with the reason: `// Stryker disable once Equality : the boundary value is impossible here`. Mention it in the pull request.
 - Repositories are covered by integration tests. In Shape B they are in Infrastructure, outside the run; in Shape A, leave them out with `--mutate "!**/Repositories/**"`.
+- With the agentic SDLC kit, run its `scripts/mutation-check.sh` instead: it checks the changed files the same way and gives the line the pull request asks for.
 - **Do** run it locally or as a separate, non-blocking CI job: it takes minutes, not seconds.
 
 ## Bug fixes

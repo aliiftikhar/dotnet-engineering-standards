@@ -48,7 +48,7 @@ dotnet build Acme.slnx                   # warnings are errors
 dotnet test Acme.slnx                    # integration tests need Docker running
 dotnet format Acme.slnx                  # fix formatting before committing
 dotnet ef migrations add <Name> --project src/Acme.Infrastructure --startup-project src/Acme.Api --output-dir Persistence/Migrations
-dotnet stryker --project Acme.Application.csproj --since:main    # from tests/Acme.Application.UnitTests
+dotnet stryker --project Acme.Application.csproj --since:main    # from tests/Acme.Application.UnitTests; run scripts/mutation-check.sh instead if it exists
 ```
 
 Run the API and web app locally: <how, including user-secrets to set and the local database>.
@@ -57,7 +57,7 @@ Run the API and web app locally: <how, including user-secrets to set and the loc
 
 ## Rules for every change
 
-- Work on a branch named `feature/<name>` or `fix/<name>`. Never commit to `main`.
+- Work on a branch named `feature/<name>`, `fix/<name>` or `chore/<name>`. Never commit to `main`.
 - Every behaviour change has tests. A bug fix starts with a test that fails because of the bug.
 - Build, test and format must pass before you finish.
 - Migrations come only from `dotnet ef migrations add`. Never edit, delete or apply them.

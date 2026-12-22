@@ -25,9 +25,20 @@ Sources: Anthropic's Claude Code documentation on [memory files](https://code.cl
 2. **Branch.** The agent works on its own branch ([branches](git-and-pull-requests.md#branches)).
 3. **Test first for bugs.** A bug fix starts with a test that fails because of the bug, committed on its own ([testing](../backend/testing.md#bug-fixes)).
 4. **Build with tests.** Every behaviour change has tests; the hooks build, test and check formatting before the agent finishes each turn.
-5. **Check with fresh eyes.** **Consider** a second agent, started with only the plan and the branch, that checks the work against the plan before the pull request.
-6. **Review against the standards.** The agent runs the `standards-review` skill ([template](../templates/skills/standards-review/SKILL.md)), fixes what breaks a rule, and puts its report in the pull request.
+5. **Review against the standards.** The agent runs the `standards-review` skill ([template](../templates/skills/standards-review/SKILL.md)), fixes what breaks a rule, and puts its report in the pull request.
+6. **Check with fresh eyes.** **Consider** a second agent, started with only the plan and the branch, that checks the work against the plan before the pull request. It runs last, so that it checks the code that will be merged.
 7. **Pull request.** The agent fills in the template, including which agent and model made the change. A person reviews and merges.
+
+### With the agentic SDLC kit
+
+These steps are the minimum. A repository that installs the [agentic SDLC kit](https://github.com/aliiftikhar/agentic-dotnet-sdlc) follows the kit's `docs/sdlc.md` for the steps of a change instead: every change is planned, small fixes included. The split is:
+
+| Owned by | What |
+|----------|------|
+| These standards | How the code is built: structure, where each class goes, the mediator, tests, packages, analyzers, CI for build and test |
+| The kit | How a change moves: plan, approval, build, reviews, independent check, pull request, and the checks on those steps |
+
+The kit reads the project's `AGENTS.md` and `docs/standards/` to learn the first; it doesn't bring its own.
 
 ## Guardrails
 
