@@ -1,0 +1,57 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build: api",
+      "program": "${workspaceFolder}/src/Acme.Api/bin/Debug/net11.0/Acme.Api.dll",
+      "cwd": "${workspaceFolder}/src/Acme.Api",
+      "launchSettingsFilePath": "${workspaceFolder}/src/Acme.Api/Properties/launchSettings.json",
+      "launchSettingsProfile": "https",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Web server",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "dotnet run --project src/Acme.Admin --launch-profile https",
+      "cwd": "${workspaceFolder}",
+      "presentation": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "Web browser",
+      "type": "chrome",
+      "request": "launch",
+      "preLaunchTask": "wait: web",
+      "url": "https://localhost:<admin https port>",
+      "timeout": 30000,
+      "presentation": {
+        "hidden": true
+      },
+      "cleanUp": "wholeBrowser"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Web",
+      "configurations": [
+        "Web server",
+        "Web browser"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "API and Web",
+      "configurations": [
+        "API",
+        "Web server",
+        "Web browser"
+      ],
+      "stopAll": true
+    }
+  ]
+}
