@@ -247,11 +247,13 @@ Then:
 1. Shape B: add `<FrameworkReference Include="Microsoft.AspNetCore.App" />` to `Acme.Infrastructure.csproj`, so options validation, `IHttpClientFactory` and health checks come from the shared framework rather than packages.
 2. Delete the remaining template samples (`Class1.cs`, `UnitTest1.cs`, the Counter and Weather pages) as you write the real code.
 3. Write `Program.cs`, the first use case, its endpoint and its tests from [backend/codebase-rules.md](backend/codebase-rules.md) and [backend/testing.md](backend/testing.md); the frontend's `Program.cs` from [frontend/blazor-architecture.md](frontend/blazor-architecture.md).
+   With sign-in and a Blazor app or end-to-end tests, add the test sign-in mode ([frontend testing](frontend/testing.md#signing-in-during-end-to-end-tests)): allowed in `Ci` and `Development` only, on in both apps' `appsettings.Development.json`, with its integration tests. A new clone then runs locally before the Entra app registrations exist.
 4. Create the first migration ([data-access-ef-core.md](backend/data-access-ef-core.md#migrations)).
 5. Copy the GitHub templates, write `AGENTS.md` and `CLAUDE.md`, and add the agent guardrails and Git hooks ([templates](templates/README.md), [AI agents](platform/ai-agents.md#guardrails)). Turn the hooks on with `git config core.hooksPath .githooks`.
-6. Install Playwright's browser for the end-to-end tests ([frontend testing](frontend/testing.md#end-to-end-tests-with-playwright)).
-7. Write the infrastructure and do the one-time Azure and GitHub setup ([Terraform](platform/infrastructure-terraform.md#bootstrap)).
-8. Run `dotnet format Acme.slnx`, then `dotnet build Acme.slnx` and `dotnet test Acme.slnx` (Docker must be running for the integration tests).
+6. F2 with the API: `mkdir -p .vscode && cp <standards>/templates/vscode/{launch,tasks}.json .vscode/`, then rename `Acme.Admin` to the F2 project and fill in the two ports ([templates](templates/README.md#vs-code-and-f2)). `dotnet new gitignore` already keeps these two files tracked.
+7. Install Playwright's browser for the end-to-end tests ([frontend testing](frontend/testing.md#end-to-end-tests-with-playwright)).
+8. Write the infrastructure and do the one-time Azure and GitHub setup ([Terraform](platform/infrastructure-terraform.md#bootstrap)).
+9. Run `dotnet format Acme.slnx`, then `dotnet build Acme.slnx` and `dotnet test Acme.slnx` (Docker must be running for the integration tests).
 
 ## Versions
 

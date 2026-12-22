@@ -1,0 +1,86 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build: api",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/src/Acme.Api/Acme.Api.csproj",
+        "/property:GenerateFullPaths=true"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "run: web",
+      "detail": "Serves the Blazor WebAssembly app at https://localhost:<admin https port> (stop it with Terminal > Terminate Task)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}/src/Acme.Admin",
+        "--launch-profile",
+        "https"
+      ],
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "dotnet",
+        "pattern": {
+          "regexp": "^\\s*error\\s+(.*)$",
+          "message": 1
+        },
+        "background": {
+          "beginsPattern": "^(Using launch settings|Building)",
+          "endsPattern": "Application started"
+        }
+      }
+    },
+    {
+      "label": "run: api",
+      "detail": "Serves the API at https://localhost:<api https port> (stop it with Terminal > Terminate Task)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "${workspaceFolder}/src/Acme.Api",
+        "--launch-profile",
+        "https"
+      ],
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "dotnet",
+        "pattern": {
+          "regexp": "^\\s*error\\s+(.*)$",
+          "message": 1
+        },
+        "background": {
+          "beginsPattern": "^(Using launch settings|Building)",
+          "endsPattern": "Application started"
+        }
+      }
+    },
+    {
+      "label": "run: api and web",
+      "detail": "Runs both apps without the debugger",
+      "dependsOn": [
+        "run: api",
+        "run: web"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "wait: web",
+      "detail": "Waits until the web app answers on https://localhost:<admin https port>",
+      "type": "shell",
+      "command": "for i in $(seq 1 120); do curl -sk -o /dev/null https://localhost:<admin https port>/ && exit 0; sleep 1; done; echo 'The web app did not start on https://localhost:<admin https port>'; exit 1",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "silent"
+      }
+    }
+  ]
+}
