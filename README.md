@@ -57,7 +57,7 @@ It shows what it will create and waits for your yes.
 
 **Other developers on the team** don't need the skill: after cloning, they run `git config core.hooksPath .githooks` and `dotnet tool restore`. Their agents follow `AGENTS.md`.
 
-**With the [agentic SDLC kit](https://github.com/aliiftikhar/agentic-dotnet-sdlc):** set up the standards first, merge, then install the kit; it merges its own instructions, hooks and CI into these.
+**With the [agentic SDLC kit](https://github.com/aliiftikhar/agentic-dotnet-sdlc):** set up the standards first, merge, then install the kit. The standards own how the code is built; the kit owns the steps of a change, and reads the rest from the project's `AGENTS.md` and `docs/standards/` ([who owns what](platform/ai-agents.md#with-the-agentic-sdlc-kit)).
 
 The setup's instructions are in [plugin/skills/dotnet-standards-setup/SKILL.md](plugin/skills/dotnet-standards-setup/SKILL.md); without an agent, follow "Bootstrap a new solution" below by hand.
 

@@ -255,7 +255,7 @@ The main layout wraps the page in an error boundary, so an exception shows a mes
 ## Time, numbers and text
 
 - **Do** remember that F1 runs on the server: `DateTime.Now` and the local time zone are the server's, UTC on Azure App Service. Pass `DateTimeOffset` values and convert to the user's time zone only to display them, using the time zone in the user's profile ([dates and times](../csharp-style.md#dates-times-numbers-and-text)).
-- **Do** format with an explicit culture (`ToString("C", CultureInfo.CurrentCulture)`), and set the app's culture at startup: `UseRequestLocalization` on the server, `CultureInfo.DefaultThreadCurrentCulture` in WebAssembly. A single-market app sets its one culture (for example `en-GB`) rather than depending on the server or browser.
+- **Do** format with an explicit culture (`ToString("C", CultureInfo.CurrentCulture)`), and set the app's culture at startup: `UseRequestLocalization` on the server, `CultureInfo.DefaultThreadCurrentCulture` in WebAssembly, with `<BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>` in its project file: without it the app fails to start in every browser whose language isn't that culture. A single-market app sets its one culture (for example `en-GB`) rather than depending on the server or browser.
 - **Do** write text for users in plain words in the markup. **Consider** resource files and `IStringLocalizer` only when a second language is planned.
 
 ## Configuration
