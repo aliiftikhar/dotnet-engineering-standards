@@ -53,8 +53,6 @@ dotnet stryker --project Acme.Application.csproj --since:main    # from tests/Ac
 
 Run the API and web app locally: <how, including user-secrets to set and the local database>.
 
-<With sign-in and a Blazor app or end-to-end tests:> The Development environment signs in as a made-up test user, without Entra ID (`docs/standards/frontend/testing.md#signing-in-during-end-to-end-tests`). To sign in with Entra ID instead, fill in the sign-in placeholders and set `TestSignIn:Enabled` to `false` in both `appsettings.Development.json` files, without committing it.
-
 <F2 with the API:> In VS Code, use Run and Debug > "API and Web" (F5), or Run > Run Without Debugging (⌃F5) for the same without the debugger; the tasks `run: api`, `run: web` and `run: api and web` do the same from Terminal > Run Task. Stop ends the API, the web app and the browser. Don't use right-click > Debug on the WebAssembly project: it runs the app's dll directly and fails. Known limits: breakpoints in the WebAssembly app don't stop (the API's do); the `wait: web` task needs a POSIX shell and `curl`; the browser entry needs Chrome.
 
 ## Rules for every change

@@ -218,73 +218,20 @@ public sealed class OrdersPageTests : PageTest
 ### Signing in during end-to-end tests
 
 - **Never** script the identity provider's real sign-in page. Multi-factor prompts, bot checks and lockouts make it fail, and it needs real credentials in CI.
-- **Do** give the apps a test sign-in mode that works only in the environments named `Ci` and `Development`. It signs in made-up users (for example a free and a paying customer), and the API accepts their test tokens in the same mode. Both apps refuse to start with it anywhere else:
+- **Do** give the apps a test sign-in mode that works only in an environment named `Ci`. It signs in made-up users (for example a free and a paying customer), and the API accepts their test tokens in the same mode. Both apps refuse to start with it anywhere else:
 
   ```csharp
   public static bool IsTestSignInEnabled(this WebApplicationBuilder builder)
   {
       var enabled = builder.Configuration.GetValue<bool>("TestSignIn:Enabled");
-      if (enabled && !builder.Environment.IsEnvironment("Ci") && !builder.Environment.IsDevelopment())
+      if (enabled && !builder.Environment.IsEnvironment("Ci"))
       {
-          throw new InvalidOperationException("Test sign-in is only allowed in the Ci and Development environments.");
+          throw new InvalidOperationException("Test sign-in is only allowed in the Ci environment.");
       }
 
       return enabled;
   }
   ```
-
-  A WebAssembly app (F2, F3's `.Client`) has the same guard on `WebAssemblyHostBuilder`, reading `builder.Configuration["TestSignIn:Enabled"]` and checking `builder.HostEnvironment`.
-- **Do** turn it on in both apps' `appsettings.Development.json` (`"TestSignIn": { "Enabled": true }`; for F2 the file is `wwwroot/appsettings.Development.json`), so a new clone runs locally before the app registrations exist. The fallback policy, `[Authorize]` and the API's authorization still apply: a request without a test user gets 401. Development is allowed because no deployed app runs in it; the guard keeps the mode out of every other environment.
-- **Do** test the guard in the API's integration tests: in Development a request with the test user gets 200 and one without gets 401, and the API refuses to start with test sign-in on in Production and Staging. The factory uses the API's own test sign-in, not the test scheme from [backend testing](../backend/testing.md#integration-tests), and the test database's connection string (expose it from `TestEnvironment` as `DatabaseConnectionString`). The WebAssembly guard has no test: a unit test can't create a `WebAssemblyHostBuilder`.
-
-  ```csharp
-  public sealed class TestSignInTests
-  {
-      [Test]
-      public async Task TestSignIn_InDevelopment_SignsInTheUserInTheHeader()
-      {
-          await using var api = new TestSignInApiFactory("Development");
-          using var client = api.CreateClient();
-          client.DefaultRequestHeaders.Add("X-Test-User", "test-user-1");
-
-          using var response = await client.GetAsync(new Uri("/orders", UriKind.Relative));
-
-          Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-      }
-
-      [Test]
-      public async Task TestSignIn_InDevelopmentWithoutTheHeader_Returns401()
-      {
-          await using var api = new TestSignInApiFactory("Development");
-          using var client = api.CreateClient();
-
-          using var response = await client.GetAsync(new Uri("/orders", UriKind.Relative));
-
-          Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
-      }
-
-      [TestCase("Production")]
-      [TestCase("Staging")]
-      public async Task TestSignIn_OutsideCiAndDevelopment_RefusesToStart(string environment)
-      {
-          await using var api = new TestSignInApiFactory(environment);
-
-          Assert.Throws<InvalidOperationException>(() => api.CreateClient());
-      }
-
-      private sealed class TestSignInApiFactory(string environment) : WebApplicationFactory<Program>
-      {
-          protected override void ConfigureWebHost(IWebHostBuilder builder)
-          {
-              builder.UseEnvironment(environment);
-              builder.UseSetting("TestSignIn:Enabled", "true");
-              builder.UseSetting("ConnectionStrings:Database", TestEnvironment.DatabaseConnectionString);
-          }
-      }
-  }
-  ```
-
-- **Do** say in `AGENTS.md` how to sign in with Entra ID locally instead: once the app registrations exist and their placeholders are filled in, set `TestSignIn:Enabled` to `false` in both `appsettings.Development.json` files without committing it (for a server host, the environment variable `TestSignIn__Enabled=false` also works). Consider turning it off in Development for good once the registrations exist, so local runs catch sign-in problems early.
 
 - **Do** switch off every setting that reaches an outside service (payments, email, AI, analytics) in `appsettings.Ci.json`, so CI never calls a live service. Add the switch there when adding the setting.
 - **Do** start each run from a fresh database in a container, seeded with made-up data.
